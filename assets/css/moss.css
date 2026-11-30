@@ -1051,6 +1051,9 @@ body::after {
 }
 
 .proj-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.4rem;
   border-top: 1px solid var(--line);
   padding-top: 0.9rem;
 }

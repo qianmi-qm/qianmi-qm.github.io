@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从纯业务骨架到 AI 工程化：考研数学平台的架构演进与开源取舍 // QIANMI</title>
+<meta name="description" content="记录考研高等数学学习平台从 v1 纯业务骨架一路演进到 Redis 缓存熔断、DSR 动态复习、SSE 流式讲解、内存向量召回与只读 MCP 的工程取舍，以及商业完整版与非商业开源精简版的切分逻辑。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23050706'/%3E%3Cpath d='M6 34 L34 6 L26 34 Z' fill='%2300ff41'/%3E%3Cpath d='M6 34 L34 6 L20 34 Z' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700;800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/moss.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap nav__inner">
+    <a class="brand" href="../index.html" aria-label="QIANMI 首页">
+      <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" fill="#050706"/>
+        <path d="M7 33 L33 7 L25 33 Z" fill="#00ff41"/>
+        <path d="M7 33 L33 7 L19 33 Z" fill="#fff"/>
+      </svg>
+      <span class="brand__text">Qian<em>mi</em></span>
+    </a>
+    <div class="nav__links">
+      <a class="nav__link" href="../index.html">主页</a>
+      <a class="nav__link" href="../archive.html" aria-current="page">文章</a>
+      <a class="nav__link" href="../projects.html">项目</a>
+      <a class="nav__gh" href="https://github.com/qianmi-qm" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+      </a>
+    </div>
+    <button class="nav__toggle" type="button" aria-label="打开导航菜单" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<header class="article-head">
+  <svg class="article-head__shards" data-shard-field='{"seed":89,"focal":{"x":0.72,"y":0.42},"flow":-160,"density":0.98,"beams":2,"contrast":0.44,"greenRatio":0.3}' aria-hidden="true"></svg>
+  <div class="article-head__veil"></div>
+  <div class="wrap article-head__inner">
+    <span class="kicker">工程</span>
+    <h1 class="article-head__title">从纯业务骨架到 AI 工程化：考研数学平台的架构演进与开源取舍</h1>
+    <div class="article-head__meta">
+      <span>2026.12.01</span>
+      <span class="cat">工程</span>
+      <span>12 min read</span>
+    </div>
+  </div>
+</header>
+
+<!-- ========== 滚动提示 + 跑马灯 ========== -->
+<div class="scroll-hint scroll-hint--strip" aria-hidden="true">
+  <i></i>
+  <span>Scroll</span>
+</div>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker__track">
+    <div class="ticker__group">
+      <span class="ticker__item">千米</span><span class="ticker__item">qianmi</span><span class="ticker__item">Kilometer</span>
+      <span class="ticker__item">千米</span><span class="ticker__item">qianmi</span><span class="ticker__item">Kilometer</span>
+      <span class="ticker__item">千米</span><span class="ticker__item">qianmi</span><span class="ticker__item">Kilometer</span>
+      <span class="ticker__item">千米</span><span class="ticker__item">qianmi</span><span class="ticker__item">Kilometer</span>
+      <span class="ticker__item">千米</span><span class="ticker__item">qianmi</span><span class="ticker__item">Kilometer</span>
+      <span class="ticker__item">千米</span><span class="ticker__item">qianmi</span><span class="ticker__item">Kilometer</span>
+    </div>
+    <div class="ticker__group">
+      <span class="ticker__item">千米</span><span class="ticker__item">qianmi</span><span class="ticker__item">Kilometer</span>
+      <span class="ticker__item">千米</span><span class="ticker__item">qianmi</span><span class="ticker__item">Kilometer</span>
+      <span class="ticker__item">千米</span><span class="ticker__item">qianmi</span><span class="ticker__item">Kilometer</span>
+      <span class="ticker__item">千米</span><span class="ticker__item">qianmi</span><span class="ticker__item">Kilometer</span>
+      <span class="ticker__item">千米</span><span class="ticker__item">qianmi</span><span class="ticker__item">Kilometer</span>
+      <span class="ticker__item">千米</span><span class="ticker__item">qianmi</span><span class="ticker__item">Kilometer</span>
+    </div>
+  </div>
+</div>
+
+<div class="neon-bar" aria-hidden="true"></div>
+
+<article class="article-body">
+  <div class="wrap">
+    <div class="prose">
+<p>之前首页挂着一句「即将推出考研数学平台」，现在这个项目已经从本地骨架跑到了实际可用的状态。因为完整版本本身带着商业化运营计划，我把代码拆成了两套口径：<strong>私有商业版</strong>继续维护题库内容和运营能力，同时抽出了一份<strong>非商业开源精简版（Community Edition）</strong>放上 GitHub，把最有工程价值的那部分设计完整保留下来。</p>
+
+<p>这篇文章不谈产品宣传，只按真实的演进顺序，复盘几个在写代码时反复权衡过的工程问题：<strong>为什么分层演进、故障降级怎么写、AI 接入怎么兜住失败路径，以及开源边界怎么切。</strong></p>
+
+<h2>一、先跑通业务闭环，再一层层加复杂度</h2>
+<p>做这个项目时我给自己立了一条规矩：<strong>不要第一天就上齐所有中间件和 AI 框架。</strong>先把 MySQL、MyBatis 和核心刷题链路打通，每一轮迭代只解决一类明确痛点，并且每轮都把单元测试补绿。</p>
+
+<table>
+  <thead>
+    <tr><th>阶段</th><th>解决的核心问题</th><th>落地的关键设计</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>v1 业务骨架</td><td>题库、练习、掌握度与复习闭环</td><td>知识点树、<code>content_hash</code> 幂等导入、服务端防作弊计时、加权掌握度快照</td></tr>
+    <tr><td>v2 性能与 AI</td><td>高频读日报与错题即时讲解</td><td>Redis Cache-Aside + 30s 故障熔断；OpenAI 兼容 SSE 流式讲解与答案指纹复用</td></tr>
+    <tr><td>v3 多用户安全</td><td>账号隔离、登录防爆破与移动端</td><td>JWT 双 Token 轮换 + <code>token_version</code> 撤销；双维度 Redis 限流；单模型拍照搜题</td></tr>
+    <tr><td>进阶演进</td><td>复习科学性、语义召回与 Agent 接入</td><td>DSR 动态间隔调度、L2 归一化内存向量索引、只读 JSON-RPC 2.0 MCP 端点</td></tr>
+  </tbody>
+</table>
+
+<p>回头看，分阶段演进最大的好处是<strong>依赖边界极清楚</strong>：哪怕把 Redis 关掉、把 AI Key 置空、把向量和 MCP 开关全关掉，系统依然能退化成一台稳健的刷题平台，不会因为某个外围组件不可用就把主流程拖死。</p>
+
+<h2>二、鉴权、缓存与限流：先把失败路径写稳</h2>
+<p>后端代码真正拉开差距的，往往不是正常路径（Happy Path），而是异常并发和基础设施抖动时的表现。</p>
+
+<ul>
+  <li><strong>JWT 双 Token 轮换与前端单飞刷新</strong>：Access Token 2 小时、Refresh Token 7 天。每次刷新或改密、登出都会递增用户表里的 <code>token_version</code>，立刻让旧 Token 失效。前端在 Axios 拦截器里做了一层 <code>single-flight</code>（单飞）并发合流，并监听 <code>storage</code> 事件同步多标签页登录态，避免并发 401 时把刚签发的新 Token 互相作废。</li>
+  <li><strong>Redis Cache-Aside 与 30s 熔断</strong>：日报快照写入 Redis 时在 25 小时基准 TTL 上叠加随机抖动防止雪崩；练习提交后先更 MySQL 再删缓存；一旦检测到 Redis 异常，熔断器在 30 秒内直接跳过缓存回源数据库，不再对每个请求重复等超时。</li>
+  <li><strong>双维度登录防爆破</strong>：同一「账号 + IP」连续输错 5 次触发 429，同一 IP 跨账号试探 30 次同样拦截，防住单点撞库和撞账号两种攻击面。</li>
+</ul>
+
+<h2>三、把固定艾宾浩斯换成 DSR 动态间隔调度</h2>
+<p>v1 阶段我先写的是经典的 <code>1 / 2 / 4 / 7 / 15</code> 天固定周期复习。真拿自己做题试了一周就发现问题：一道反复忘的压轴题和一道稍微一想就能做出的基础题，被塞进同一条时间曲线，复习队列很快就会被简单题淹没。</p>
+
+<p>后来把调度核心升级成了 <strong>DSR（Difficulty / Stability / Retrievability）</strong> 动态模型：每道进入队列的错题独立维护难度 <code>D</code> 与记忆稳定度 <code>S</code>，复习反馈「记住」时根据当前回忆可提取率拉长稳定度（直到间隔 ≥ 180 天毕业），反馈「忘了」则立刻回落稳定度并推高难度。</p>
+
+<pre data-lang="sql"><code>-- 用 MySQL 生成列保证「同一用户 + 同一题」同时只存在一条待复习记录
+-- 毕业（status = 1）后生成列变回 NULL，MySQL 唯一索引允许多个 NULL，再次答错可重新入队
+active_key VARCHAR(64) GENERATED ALWAYS AS (
+  CASE WHEN status = 0 THEN CONCAT(user_id, ':', question_id) ELSE NULL END
+) STORED,
+UNIQUE KEY uk_active (active_key)</code></pre>
+
+<blockquote>把「同时只能有一条活跃复习计划，但历史毕业记录可保留多条」这个业务不变量下沉到数据库唯一约束，比在 Java 代码里靠先查后插赌并发靠谱得多。</blockquote>
+
+<h2>四、AI 工程化：真正难的是流式、缓存和容错</h2>
+<p>接大模型接口本身只要几十行代码，真正花时间的是把它改造成「不浪费额度、不卡死连接、输出脏了也能兜住」的工程链路：</p>
+
+<ol>
+  <li><strong>错题 SSE 讲解的三层防线</strong>：前端发 POST 走裸 <code>fetch</code> 读取 SSE 流（并按 80ms 节流批量刷新 DOM，避免每次分片都全量重算 KaTeX + DOMPurify 造成 O(n²) 卡顿）；后端用有界线程池（核心 4、最大 8、队列 32，满队列直接拒绝）隔离慢请求；真正调模型前依次检查<strong>答案指纹缓存</strong> <code>(user_id, question_id, answer_hash)</code>、<strong>无 Key 降级</strong>和 <strong>Redis 并发去重锁</strong>，只有确实发起外部调用并成功产出才扣配额，流中断或空响应按扣款凭证原路退回。</li>
+  <li><strong>拍照搜题的脏输出兜底</strong>：多模态模型识别手写公式时，经常出现 Markdown 代码块包裹、未转义的反斜杠（如 <code>\frac</code> 被 JSON 当成 <code>\f</code> 换页符）或末尾裸露的 LaTeX 符号。我在解析层补了 <code>ModelJsonRepair</code> 和 <code>LatexNormalizer</code>，再配一个文本模型答案补算回退，避免「识别成功但 JSON 解析直接 500」。</li>
+</ol>
+
+<pre data-lang="java"><code>// SSE 在独立线程执行，SecurityContext 不会自动跨线程传播：
+// 必须在请求线程提前取出 userId，再显式传给有界线程池
+public void stream(Long recordId, SseEmitter emitter) {
+    Long userId = currentUser.getUserId();
+    emitter.onTimeout(emitter::complete);
+    emitter.onError(error -> emitter.complete());
+    try {
+        executor.execute(() -> doStream(recordId, userId, emitter));
+    } catch (RejectedExecutionException e) {
+        sendError(emitter, "当前排队人数过多，请稍后再试");
+    }
+}</code></pre>
+
+<h2>五、两个克制的进阶模块：向量召回与只读 MCP</h2>
+<p>后期加向量相似题和 MCP 时，我刻意克制了技术选型，没有为了好看硬塞一堆重型中间件：</p>
+
+<ul>
+  <li><strong>为什么千级题库不上独立向量数据库？</strong> 题库向量在写入时先做 L2 归一化，余弦相似度直接退化成一次浮点数组点积。几百到几千道题全量加载进内存只占几 MB，暴力扫一遍不到 1 毫秒，还能把「重建索引期间读旧快照、写完原子切换」做得极其简单。开关默认关闭（<code>AI_EMBEDDING_ENABLED=false</code>），关闭或上游异常时自动回退到按知识点匹配。</li>
+  <li><strong>只读 MCP 端点怎么做安全边界？</strong> 暴露 <code>POST /api/mcp</code>（JSON-RPC 2.0 最小子集），只提供 <code>query_my_mastery</code> 和 <code>query_review_plan</code> 两个只读查询，完全复用 Spring Security 的 JWT 过滤链，用户身份只从 <code>CurrentUser</code> 获取，绝不相信请求体里传入的任意用户字段，同时附带独立的每分钟限流与总开关（<code>MCP_ENABLED=false</code>）。</li>
+</ul>
+
+<h2>六、为什么做「非商业开源精简版」</h2>
+<p>项目既有求职展示价值，也有继续做商业化产品的打算，直接全盘公开既不安全也不合理。因此我把仓库做了彻底隔离，公开的 Community Edition 采用 <strong>PolyForm Noncommercial 1.0.0</strong> 非商业协议，按「留骨架、去资产」的原则裁剪：</p>
+
+<table>
+  <thead>
+    <tr><th>模块类别</th><th>开源精简版处理方式</th><th>设计意图</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>核心学习闭环 / JWT / Redis / DSR 调度</td><td>完整保留</td><td>体现完整的后端建模、安全边界与高可用设计</td></tr>
+    <tr><td>AI SSE 讲解 / 单模型拍照搜题 / 向量召回 / MCP</td><td>保留核心工程实现，配额改为 BYOK / 每日上限</td><td>保留 AI 工程化亮点，去掉商业计费耦合</td></tr>
+    <tr><td>计费运营体系 / 公共缓存预热 / 个人题库多模型路由</td><td>彻底移除</td><td>保护商业化运营与成本优化机制</td></tr>
+    <tr><td>商业题库 / 评测数据集 / 生产运维脚本</td><td>仅留 12 道高等数学基础示范题与通用 Compose</td><td>保护内容资产，同时保证开源版一键跑通且测试全绿</td></tr>
+  </tbody>
+</table>
+
+<h2>结语</h2>
+<p>写完这一轮重构与裁剪，最大的感触和当初搭这个博客时其实一脉相承：<strong>好架构不是把所有流行组件一次性堆上去，而是知道每一层为什么引入、坏了怎么降级、以及哪里该停手。</strong></p>
+
+<p>如果你也在做 Spring Boot + Vue + AI 的全栈项目，或者想看这套缓存熔断、SSE 流式处理、DSR 调度和只读 MCP 的具体代码，欢迎去 GitHub 仓库翻看源码。如果觉得有参考价值，留个 Star 就是最好的反馈。</p>
+    </div>
+  </div>
+</article>
+
+<section class="article-foot">
+  <div class="wrap article-foot__inner">
+    <a class="btn btn--ghost" href="../archive.html"><span>← 返回文章列表</span></a>
+    <a class="btn btn--solid" href="https://github.com/qianmi-qm/kaoyan-math-platform" target="_blank" rel="noopener"><span>查看 GitHub 源码 →</span></a>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__bottom" style="padding-top:0;border:0">
+      <span>© <span data-year>2026</span> QIANMI · ALL RIGHTS RESERVED</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/moss.js"></script>
+</body>
+</html>
