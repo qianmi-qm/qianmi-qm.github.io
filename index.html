@@ -176,7 +176,7 @@
         <span class="proj-card__id">PRJ-002 / OPEN SOURCE</span>
         <h3 class="proj-card__name">kaoyan-math-platform</h3>
         <p class="proj-card__desc">
-          考研高等数学学习平台（非商业开源精简版）：含服务端防作弊计时练习、DSR 动态间隔复习、JWT 双 Token 轮换、Redis 缓存熔断、SSE 流式 AI 讲解，以及可选的向量语义召回与只读 MCP 端点。
+          考研高等数学学习平台（非商业开源精简版）：服务端防作弊计时练习、DSR 动态间隔复习、JWT 双 Token 轮换、Redis 缓存熔断、SSE 流式 AI 讲解（独立有界线程池 + 答案指纹复用 + 无 API Key 自动降级为参考解析），以及可选的向量语义召回与只读 MCP 端点。完整版题库 500 道，开源版按协议移除商业题库、保留 12 道示范题。
         </p>
         <div class="proj-card__stack">
           <span>Spring Boot 3</span><span>Vue 3</span><span>MySQL</span><span>Redis</span><span>RAG / MCP</span>
@@ -203,8 +203,9 @@
     <div class="about-grid">
       <div class="about-text reveal">
         <p>
-          我是 <strong>千米（QIANMI）</strong>，一名信息安全专业尝试转向 AI 后端 / 全栈方向的大学牲。
-          目前在全力尝试学习全栈内容和 AI 领域知识，后端勉强可以略施拳脚，那么前端和测试借助各大 AI 也是未尝不利。
+          我是 <strong>千米（QIANMI）</strong>，上海电力大学信息安全专业大三，方向是 AI 后端 / 全栈。
+          做过两件事：一是在教育科技公司做 AI 开发实习，把大模型接进一个有真实成本约束的产品；二是从零写一个考研数学平台，后端接口、前端页面到五容器部署都由自己完成。
+          开发过程大量使用 AI 辅助，但我更在意它会在哪里出错——下面那篇架构复盘里写的几个线上级 bug，都是我事后自己揪出来的。
         </p>
         <p>
           国庆期间从零搭了这套纯静态个人博客，近期也把自研的考研高等数学学习平台整理出了非商业开源精简版，欢迎在上方项目区和文章里翻看完整架构复盘。
@@ -219,7 +220,7 @@
           <div class="fact"><dt>方向</dt><dd>AI 后端 / 全栈</dd></div>
           <div class="fact"><dt>技术栈</dt><dd>Java · Spring Boot · Vue</dd></div>
           <div class="fact"><dt>实习</dt><dd>AI 开发实习生</dd></div>
-          <div class="fact"><dt>在学</dt><dd>Redis · 算法</dd></div>
+          <div class="fact"><dt>在补</dt><dd>算法 · 分布式</dd></div>
         </dl>
       </aside>
     </div>
