@@ -1,19 +1,19 @@
 /* ==========================================================================
-   QIANMI // MOSS SYSTEM — 交互脚本 v5 (BLACK TERMINAL)
-   - 碎片场生成（闪电折线 + 细长三角 + 散列楔形 + 对角宽梁 + 水平刻度线）
-   - 故障字图层注入
-   - 滚动揭示 / 技能条 / 导航 / 文章筛选
+   QIANMI // VECTORHEART SYSTEM v6.2 — 原创双轴棱镜矢量引擎与交互脚本
+   - 原创 Kilometer Slipstream 矢量空间引擎（poster / manifesto / subhead）
+   - 黑白极性反色主题切换（联动矢量画布实时重绘）
+   - 信号切片故障字注入 / 滚动揭示 / 阅读进度 / 代码复制 / 归档筛选
    ========================================================================== */
 (function () {
   "use strict";
 
   var SVG_NS = "http://www.w3.org/2000/svg";
-  var NEON = "#00ff41";
+  var STORAGE_KEY = "moss-theme";
   var REDUCED =
     window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------- 工具 ---------- */
+  /* ---------- 基础工具 ---------- */
 
   function mulberry32(seed) {
     var a = seed >>> 0;
@@ -25,12 +25,12 @@
     };
   }
 
-  function node(name, attrs) {
-    var n = document.createElementNS(SVG_NS, name);
+  function el(tag, attrs) {
+    var n = document.createElementNS(SVG_NS, tag);
     if (attrs) {
       for (var k in attrs) {
         if (attrs[k] !== null && attrs[k] !== undefined) {
-          n.setAttribute(k, attrs[k]);
+          n.setAttribute(k, String(attrs[k]));
         }
       }
     }
@@ -45,402 +45,608 @@
     return out.join(" ");
   }
 
-  /* ---------- 碎片场 v5：闪电 / 细三角 / 楔形 ---------- */
-
-  var FIELD_W = 1600;
-  var FIELD_H = 1000;
-
-  /*
-   * 闪电：中轴按 stops 折线摆动（zig 为各节点横向偏移），
-   * 宽度从根部渐缩到尖端收 0，形成折角锐利的闪电剪影。
-   */
-  function bolt(rnd, bx, by, ang, len, w0, kink) {
-    var dx = Math.cos(ang);
-    var dy = Math.sin(ang);
-    var nx = -dy;
-    var ny = dx;
-
-    var stops = [0, 0.26, 0.5, 0.74, 1];
-    var zig = [0, kink, -kink * 0.8, kink * 0.55, 0];
-    var spine = [];
-    var i, t, half;
-
-    for (i = 0; i < stops.length; i++) {
-      t = stops[i] + (rnd() - 0.5) * 0.05;
-      spine.push([
-        bx + dx * len * t + nx * zig[i],
-        by + dy * len * t + ny * zig[i]
-      ]);
-    }
-
-    var outline = [];
-    /* 右侧边（根 → 尖） */
-    for (i = 0; i < spine.length - 1; i++) {
-      half = w0 * (1 - stops[i]) * (0.7 + rnd() * 0.5);
-      outline.push([spine[i][0] + nx * half, spine[i][1] + ny * half]);
-    }
-    /* 尖端收成一点 */
-    outline.push([spine[spine.length - 1][0], spine[spine.length - 1][1]]);
-    /* 左侧边（尖 → 根） */
-    for (i = spine.length - 2; i >= 0; i--) {
-      half = w0 * (1 - stops[i]) * (0.7 + rnd() * 0.5);
-      outline.push([spine[i][0] - nx * half, spine[i][1] - ny * half]);
-    }
-
-    return outline;
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
   }
 
-  /* 细长三角：极窄长针，尖端轻微偏斜 */
-  function sliver(rnd, bx, by, ang, len, w) {
-    var dx = Math.cos(ang);
-    var dy = Math.sin(ang);
-    var nx = -dy;
-    var ny = dx;
-    var tip = (rnd() - 0.5) * w * 2.4;
+  function lerpPt(p1, p2, t) {
+    return [lerp(p1[0], p2[0], t), lerp(p1[1], p2[1], t)];
+  }
+
+  /* 从 (x0, y0) 指向 (x1, y1) 生成任意粗细变化的斜切梁 */
+  function beam(x0, y0, x1, y1, w0, w1) {
+    var dx = x1 - x0;
+    var dy = y1 - y0;
+    var len = Math.hypot(dx, dy) || 1;
+    var nx = -dy / len;
+    var ny = dx / len;
     return [
-      [bx + nx * w, by + ny * w],
-      [bx - nx * w, by - ny * w],
-      [bx + dx * len + nx * tip, by + dy * len + ny * tip]
+      [x0 + nx * (w0 * 0.5), y0 + ny * (w0 * 0.5)],
+      [x1 + nx * (w1 * 0.5), y1 + ny * (w1 * 0.5)],
+      [x1 - nx * (w1 * 0.5), y1 - ny * (w1 * 0.5)],
+      [x0 - nx * (w0 * 0.5), y0 - ny * (w0 * 0.5)]
     ];
   }
 
-  /* 楔形：底边两侧长度不等，起点与终点分离 */
-  function wedge(rnd, bx, by, ang, len, w) {
-    var dx = Math.cos(ang);
-    var dy = Math.sin(ang);
-    var nx = -dy;
-    var ny = dx;
-    var a = w * (0.5 + rnd() * 0.9);
-    var b = w * (0.25 + rnd() * 0.7);
+  /* 前端带锋利斜切刃的平行刀片带（Chisel Blade） */
+  function blade(x0, y0, x1, y1, halfW, bevel) {
+    var dx = x1 - x0;
+    var dy = y1 - y0;
+    var len = Math.hypot(dx, dy) || 1;
+    var ux = dx / len;
+    var uy = dy / len;
+    var nx = -uy;
+    var ny = ux;
+    var bv = bevel || halfW * 2.2;
     return [
-      [bx + nx * a, by + ny * a],
-      [bx - nx * b, by - ny * b],
-      [bx + dx * len, by + dy * len]
+      [x0 + nx * halfW, y0 + ny * halfW],
+      [x1 + nx * halfW + ux * bv, y1 + ny * halfW + uy * bv],
+      [x1 - nx * halfW, y1 - ny * halfW],
+      [x0 - nx * halfW - ux * bv, y0 - ny * halfW - uy * bv]
     ];
   }
 
-  /* 四点矩形：从 (ox,oy) 沿 (dx,dy) 延伸 len，半宽 half */
-  function rect4(ox, oy, dx, dy, nx, ny, len, half) {
-    return [
-      [ox + nx * half, oy + ny * half],
-      [ox - nx * half, oy - ny * half],
-      [ox + dx * len - nx * half, oy + dy * len - ny * half],
-      [ox + dx * len + nx * half, oy + dy * len + ny * half]
+  /* 倾斜平行四边形棱镜面（中心 cx, cy，沿角度 ang，半长 rx，半宽 ry，斜切 skew） */
+  function prism(cx, cy, ang, rx, ry, skew) {
+    var c = Math.cos(ang);
+    var s = Math.sin(ang);
+    var sk = skew || 0.45;
+    var local = [
+      [-rx + ry * sk, -ry],
+      [rx + ry * sk, -ry],
+      [rx - ry * sk, ry],
+      [-rx - ry * sk, ry]
     ];
-  }
-
-  /*
-   * 分层网格散布：把画布切成 cols×rows 格，每格取抖动后的中心点再洗牌。
-   * 保证元素起点均匀铺满画面，而不是聚成一团。
-   */
-  function scatter(rnd, cols, rows, jitter) {
     var out = [];
-    var i, j;
-    for (i = 0; i < cols; i++) {
-      for (j = 0; j < rows; j++) {
-        out.push({
-          x: (i + 0.5 + (rnd() - 0.5) * jitter) / cols,
-          y: (j + 0.5 + (rnd() - 0.5) * jitter) / rows
-        });
-      }
-    }
-    for (i = out.length - 1; i > 0; i--) {
-      j = Math.floor(rnd() * (i + 1));
-      var tmp = out[i];
-      out[i] = out[j];
-      out[j] = tmp;
+    for (var i = 0; i < local.length; i++) {
+      out.push([
+        cx + local[i][0] * c - local[i][1] * s,
+        cy + local[i][0] * s + local[i][1] * c
+      ]);
     }
     return out;
   }
 
-  function shardField(svg, options) {
-    var o = {
-      seed: 11,
-      focal: { x: 0.72, y: 0.3 },
-      flow: -155,              /* 主飞散方向（度）：默认朝左下 */
-      density: 1.0,
-      beams: 2,                /* 对角宽梁数量 */
-      contrast: 0.5,           /* 楔形碎片强度 */
-      greenRatio: 0.3          /* 绿色占比 */
-    };
-    if (options) {
-      for (var k in options) o[k] = options[k];
-    }
+  function isDark() {
+    return document.documentElement.getAttribute("data-theme") === "dark";
+  }
 
-    svg.setAttribute("viewBox", "0 0 " + FIELD_W + " " + FIELD_H);
+  function palette() {
+    if (isDark()) {
+      return {
+        bg: "#070908",
+        ice: "#0c120f",
+        ink: "#f4f8f5",
+        inkWire: "rgba(244, 248, 245, 0.36)",
+        cut: "#070908",
+        mint: "rgba(29, 245, 0, 0.13)",
+        mintSoft: "rgba(29, 245, 0, 0.08)",
+        neon: "#1df500",
+        neonOutline: "#050706",
+        manifestoMain: "rgba(29, 245, 0, 0.22)",
+        manifestoSoft: "rgba(29, 245, 0, 0.11)",
+        manifestoLine: "rgba(29, 245, 0, 0.36)"
+      };
+    }
+    return {
+      bg: "#ffffff",
+      ice: "#effbfa",
+      ink: "#060807",
+      inkWire: "rgba(6, 8, 7, 0.32)",
+      cut: "#ffffff",
+      mint: "#c8ffce",
+      mintSoft: "#e2ffe6",
+      neon: "#1df500",
+      neonOutline: "#050706",
+      manifestoMain: "rgba(58, 214, 74, 0.32)",
+      manifestoSoft: "rgba(92, 224, 108, 0.18)",
+      manifestoLine: "rgba(32, 186, 48, 0.48)"
+    };
+  }
+
+  /* ========================================================================
+     Variant 1: POSTER（QIANMI 原创双轴高速棱镜折流 + 千米测距标尺轨道）
+     保留同源 Vectorheart 高对比平面语言，构图与符号 100% 原创
+     ======================================================================== */
+  function renderPoster(svg, seed) {
+    var W = 1600;
+    var H = 960;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
     while (svg.firstChild) svg.removeChild(svg.firstChild);
 
-    var rnd = mulberry32(o.seed);
-    var W = FIELD_W;
-    var H = FIELD_H;
-    var flow = o.flow * Math.PI / 180;
+    var pal = palette();
+    var rnd = mulberry32(seed || 26);
+    var root = el("g", {});
 
-    /* 调色：白为主体 + 荧光绿点缀 + 暗灰剪影 */
-    var main = "#ffffff";
-    var deep = "rgba(255,255,255,0.2)";
-    var mid = "rgba(255,255,255,0.4)";
-    var contrast = NEON;
-    var seam = "#000000";
+    /* 双轴交汇核心（位于画布右中偏下，避开左下标题与右上遥测标尺） */
+    var hubX = 1170;
+    var hubY = 475;
 
-    var root = node("g", {});
-
-    /* ---------- 第 0 层：氛围雾块（大而极淡，压住背景） ---------- */
-    for (var m0 = 0; m0 < 2; m0++) {
-      var mx = (0.22 + rnd() * 0.56) * W;
-      var my = (0.16 + rnd() * 0.68) * H;
-      var mw = W * (0.36 + rnd() * 0.3);
-      var mh = H * (0.26 + rnd() * 0.3);
+    /* ---------- Layer 0: 原创平涂薄荷绿大棱镜底块 ---------- */
+    var mintShapes = [
+      prism(1180, 410, -0.58, 430, 145, 0.55),
+      prism(1360, 690, 0.46, 360, 110, -0.4),
+      prism(870, 140, -0.58, 290, 74, 0.5)
+    ];
+    for (var m = 0; m < mintShapes.length; m++) {
       root.appendChild(
-        node("polygon", {
-          points: pts([
-            [mx - mw / 2, my - mh / 2],
-            [mx + mw / 2, my - mh / 2 + mh * 0.22],
-            [mx + mw / 2 - mw * 0.14, my + mh / 2],
-            [mx - mw / 2 + mw * 0.1, my + mh / 2 - mh * 0.18]
-          ]),
-          fill: "rgba(255,255,255,0.03)",
-          transform: "rotate(" + (o.flow + (rnd() - 0.5) * 26) + " " + mx + " " + my + ")"
-        })
-      );
-    }
-
-    /* ---------- 第 1 层：闪电（主视觉，起点在焦点周围大幅铺开） ---------- */
-    var boltN = 4 + Math.floor(rnd() * 3);
-    for (var b = 0; b < boltN; b++) {
-      var bx = (o.focal.x + (rnd() - 0.5) * 1.0) * W;
-      var by = (o.focal.y + (rnd() - 0.5) * 0.9) * H;
-      var bAng = flow + (rnd() - 0.5) * 0.7;
-      var bLen = (0.24 + Math.pow(rnd(), 1.4) * 0.42) * W * 0.72;
-      var bW = 8 + rnd() * 16;
-      var outline = bolt(rnd, bx, by, bAng, bLen, bW, 16 + rnd() * 40);
-
-      /* 剪影底层：向右下偏移，制造纸雕厚度 */
-      root.appendChild(
-        node("polygon", {
-          points: pts(outline),
-          fill: deep,
-          opacity: 0.45,
-          transform: "translate(" + (7 + rnd() * 7) + "," + (6 + rnd() * 6) + ")"
-        })
-      );
-      /* 主层：白为主，按 greenRatio 混入荧光绿 */
-      root.appendChild(
-        node("polygon", {
-          points: pts(outline),
-          fill: rnd() < o.greenRatio ? NEON : main,
-          opacity: 0.9
-        })
-      );
-    }
-
-    /* ---------- 第 2 层：细三角针群（分层网格散布，低视觉重量） ---------- */
-    var sPts = scatter(rnd, 8, 5, 0.92);
-    var sliverN = Math.min(sPts.length, Math.round(26 * o.density));
-    for (var s = 0; s < sliverN; s++) {
-      var sp = sPts[s];
-      var sAng = flow + (rnd() - 0.5) * 0.62;
-      var sLen = (0.06 + Math.pow(rnd(), 1.7) * 0.34) * W * 0.72;
-      var sW = 1.4 + rnd() * 5;
-      var sx = sp.x * W;
-      var sy = sp.y * H;
-
-      root.appendChild(
-        node("polygon", {
-          points: pts(sliver(rnd, sx, sy, sAng, sLen, sW)),
-          fill: rnd() < o.greenRatio * 0.8 ? NEON : (rnd() < 0.72 ? main : mid),
-          opacity: 0.5 + rnd() * 0.45
-        })
-      );
-      /* 少量补一层暗剪影，避免整层过于扁平 */
-      if (rnd() < 0.22) {
-        root.appendChild(
-          node("polygon", {
-            points: pts(sliver(rnd, sx + 6, sy + 6, sAng, sLen, sW)),
-            fill: deep,
-            opacity: 0.4
-          })
-        );
-      }
-    }
-
-    /* ---------- 第 3 层：楔形（起点散布，终点随长度自然拉开） ---------- */
-    var wPts = scatter(rnd, 6, 4, 0.95);
-    var wedgeN = Math.min(wPts.length, Math.round(9 * o.contrast * o.density * 2));
-    for (var w2 = 0; w2 < wedgeN; w2++) {
-      var wp = wPts[w2];
-      root.appendChild(
-        node("polygon", {
-          points: pts(
-            wedge(
-              rnd,
-              wp.x * W,
-              wp.y * H,
-              flow + (rnd() - 0.5) * 0.9,
-              (0.1 + Math.pow(rnd(), 1.5) * 0.4) * W * 0.7,
-              4 + Math.pow(rnd(), 1.6) * 22
-            )
-          ),
-          fill: rnd() < 0.55 ? contrast : main,
-          opacity: 0.42 + rnd() * 0.4
-        })
-      );
-    }
-
-    /* ---------- 第 4 层：对角宽梁（细而干净，贯穿画面） ---------- */
-    for (var bm = 0; bm < o.beams; bm++) {
-      var bwm = 16 + rnd() * 34;
-      var bmAng = flow + (rnd() - 0.5) * 0.12;
-      var bmdx = Math.cos(bmAng);
-      var bmdy = Math.sin(bmAng);
-      var bmnx = -bmdy;
-      var bmny = bmdx;
-      var bmLen = W * 1.8;
-      var x0 = o.focal.x * W - bmdx * bmLen * (0.25 + rnd() * 0.35) + (rnd() - 0.5) * 120;
-      var y0 = o.focal.y * H - bmdy * bmLen * (0.25 + rnd() * 0.35) + (rnd() - 0.5) * 120;
-      var isGreen = rnd() < 0.6;
-
-      /* 勾边：绿色梁配白边，白色梁配淡白边 */
-      root.appendChild(
-        node("polygon", {
-          points: pts(rect4(x0, y0, bmdx, bmdy, bmnx, bmny, bmLen, bwm / 2 + 2.5)),
-          fill: isGreen ? "rgba(255,255,255,0.85)" : "rgba(255,255,255,0.45)",
-          opacity: 0.6
-        })
-      );
-      /* 主梁面 */
-      root.appendChild(
-        node("polygon", {
-          points: pts(rect4(x0, y0, bmdx, bmdy, bmnx, bmny, bmLen, bwm / 2)),
-          fill: isGreen ? NEON : main,
+        el("polygon", {
+          points: pts(mintShapes[m]),
+          fill: m === 2 ? pal.mintSoft : pal.mint,
           opacity: 0.92
         })
       );
+    }
 
-      /* 梁末端飞散微粒（少量，避免画面发噪） */
-      var ex = x0 + bmdx * bmLen * (0.6 + rnd() * 0.15);
-      var ey = y0 + bmdy * bmLen * (0.6 + rnd() * 0.15);
-      for (var d = 0; d < 6; d++) {
-        var dAng = bmAng + (rnd() - 0.5) * 1.4;
-        var dDist = 20 + Math.pow(rnd(), 1.4) * 180;
-        var ds = 2 + rnd() * 7;
-        var dx0 = ex + Math.cos(dAng) * dDist;
-        var dy0 = ey + Math.sin(dAng) * dDist;
+    /* ---------- Layer 1: 原创空心多面体线框棱镜（Wireframe Facets） ---------- */
+    var wirePrisms = [
+      { cx: 1125, cy: 430, ang: -0.58, rx: 320, ry: 115, sk: 0.5, sw: 1.8 },
+      { cx: 1215, cy: 505, ang: -0.58, rx: 250, ry: 82, sk: 0.5, sw: 1.4 },
+      { cx: 1265, cy: 365, ang: 0.46, rx: 290, ry: 72, sk: -0.45, sw: 1.6 },
+      { cx: 955, cy: 260, ang: -0.58, rx: 160, ry: 48, sk: 0.55, sw: 1.3 }
+    ];
+    for (var wp = 0; wp < wirePrisms.length; wp++) {
+      var w = wirePrisms[wp];
+      root.appendChild(
+        el("polygon", {
+          points: pts(prism(w.cx, w.cy, w.ang, w.rx, w.ry, w.sk)),
+          fill: "none",
+          stroke: wp === 1 ? pal.neon : pal.inkWire,
+          "stroke-width": w.sw
+        })
+      );
+    }
+
+    /* ---------- Layer 2: 双轴主黑结构切流（Axis A 升空主轴 + Axis B 俯冲反切轴） ---------- */
+    /* Axis A：从底中偏左向右上角凌厉升空 */
+    var axisA = [
+      [510, 1020, 1690, 165, 96, 26],
+      [695, 1020, 1690, 315, 58, 12],
+      [840, 1030, 1680, 445, 24, 6],
+      [340, 1010, 1520, -40, 14, 4]
+    ];
+    /* Axis B：从顶部中偏左向右下角反切俯冲，与 Axis A 剧烈交叉 */
+    var axisB = [
+      [560, -70, 1660, 745, 52, 92],
+      [790, -60, 1670, 585, 18, 42],
+      [420, -50, 1540, 990, 9, 26]
+    ];
+
+    /* 绘制 Axis B（底层反切结构） */
+    for (var ib = 0; ib < axisB.length; ib++) {
+      var bb = axisB[ib];
+      root.appendChild(
+        el("polygon", {
+          points: pts(beam(bb[0], bb[1], bb[2], bb[3], bb[4], bb[5])),
+          fill: pal.ink,
+          opacity: ib === 2 ? 0.65 : 0.94
+        })
+      );
+      /* 主反切梁内嵌白色精密割缝 */
+      if (ib === 0) {
+        var cutB0 = lerpPt([bb[0], bb[1]], [bb[2], bb[3]], 0.12);
+        var cutB1 = lerpPt([bb[0], bb[1]], [bb[2], bb[3]], 0.94);
         root.appendChild(
-          node("polygon", {
-            points: pts([
-              [dx0, dy0 - ds],
-              [dx0 + ds * 0.85, dy0 + ds * 0.6],
-              [dx0 - ds * 0.85, dy0 + ds * 0.6]
-            ]),
-            fill: rnd() < 0.65 ? NEON : main,
-            opacity: 0.35 + rnd() * 0.45,
-            transform:
-              "rotate(" + (dAng * 180 / Math.PI + 90) + " " + dx0 + " " + dy0 + ")"
+          el("polygon", {
+            points: pts(beam(cutB0[0], cutB0[1] - 5, cutB1[0], cutB1[1] - 9, 4, 14)),
+            fill: pal.cut
           })
         );
       }
     }
 
-    /* ---------- 第 5 层：切缝（底色楔形，切出断裂感） ---------- */
-    var seamPts = scatter(rnd, 4, 3, 1.0);
-    var seamN = Math.min(seamPts.length, Math.round(6 * o.density));
-    for (var sm = 0; sm < seamN; sm++) {
-      var sp3 = seamPts[sm];
+    /* 绘制 Axis A（前景高速主切流） */
+    for (var ia = 0; ia < axisA.length; ia++) {
+      var ba = axisA[ia];
       root.appendChild(
-        node("polygon", {
-          points: pts(
-            sliver(
-              rnd,
-              sp3.x * W,
-              sp3.y * H,
-              flow + (rnd() - 0.5) * 0.35,
-              140 + rnd() * 380,
-              2.5 + rnd() * 6
-            )
-          ),
-          fill: seam,
-          opacity: 0.9
+        el("polygon", {
+          points: pts(beam(ba[0], ba[1], ba[2], ba[3], ba[4], ba[5])),
+          fill: pal.ink,
+          opacity: ia === 3 ? 0.55 : 0.98
         })
       );
-    }
-
-    /* ---------- 第 6 层：水平细线组（横贯 + 刻度齿） ---------- */
-    for (var r = 0; r < 2; r++) {
-      var ry = H * (0.16 + r * 0.5 + rnd() * 0.12);
-      var rCol = "rgba(255,255,255,0.7)";
-      var rOp = 0.45 + rnd() * 0.3;
-      root.appendChild(
-        node("line", {
-          x1: -20, y1: ry, x2: W + 20, y2: ry,
-          stroke: rCol, "stroke-width": 1, opacity: rOp
-        })
-      );
-      /* 刻度齿：线的一端均匀短竖齿 */
-      var tickN = 14 + Math.floor(rnd() * 12);
-      var tickFrom = rnd() > 0.5;
-      var tx0 = tickFrom ? W * (0.66 + rnd() * 0.16) : W * (0.05 + rnd() * 0.1);
-      for (var tk = 0; tk < tickN; tk++) {
-        var tx = tx0 + tk * (6 + rnd() * 3);
-        var th2 = 4 + rnd() * 7;
+      if (ia === 0 || ia === 1) {
+        var cA0 = lerpPt([ba[0], ba[1]], [ba[2], ba[3]], 0.08);
+        var cA1 = lerpPt([ba[0], ba[1]], [ba[2], ba[3]], 0.92);
         root.appendChild(
-          node("line", {
-            x1: tx, y1: ry, x2: tx, y2: ry - th2,
-            stroke: rCol, "stroke-width": 1.3, opacity: rOp
+          el("polygon", {
+            points: pts(beam(cA0[0], cA0[1] + 7, cA1[0], cA1[1] + 2, 12, 3)),
+            fill: pal.cut
           })
         );
       }
     }
 
-    /* ---------- 第 7 层：十字标记 ---------- */
-    var crossN = 6 + Math.floor(rnd() * 4);
-    for (var cr = 0; cr < crossN; cr++) {
-      var cx2 = rnd() * W;
-      var cy2 = rnd() * H;
-      var cs = 4 + rnd() * 11;
-      var cCol = rnd() > 0.5 ? "#ffffff" : NEON;
-      var cOp = 0.3 + rnd() * 0.4;
+    /* ---------- Layer 3: 原创「千米测距刻度轨」（Metric Distance Scale） ---------- */
+    var rStart = [585, 860];
+    var rEnd = [1575, 130];
+    root.appendChild(
+      el("line", {
+        x1: rStart[0],
+        y1: rStart[1],
+        x2: rEnd[0],
+        y2: rEnd[1],
+        stroke: pal.ink,
+        "stroke-width": 1.6
+      })
+    );
+    var rdx = rEnd[0] - rStart[0];
+    var rdy = rEnd[1] - rStart[1];
+    var rLen = Math.hypot(rdx, rdy) || 1;
+    var rnx = -rdy / rLen;
+    var rny = rdx / rLen;
+    var ticks = 28;
+    for (var tk = 1; tk < ticks; tk++) {
+      var t = tk / ticks;
+      var tp = lerpPt(rStart, rEnd, t);
+      var major = tk % 5 === 0;
+      var tLen = major ? 28 : 11;
       root.appendChild(
-        node("line", {
-          x1: cx2 - cs, y1: cy2, x2: cx2 + cs, y2: cy2,
-          stroke: cCol, "stroke-width": 1.2, opacity: cOp
+        el("line", {
+          x1: tp[0],
+          y1: tp[1],
+          x2: tp[0] - rnx * tLen,
+          y2: tp[1] - rny * tLen,
+          stroke: major ? pal.neon : pal.ink,
+          "stroke-width": major ? 3.2 : 1.5
         })
       );
+      if (major) {
+        root.appendChild(
+          el("line", {
+            x1: tp[0],
+            y1: tp[1],
+            x2: tp[0] + rnx * 8,
+            y2: tp[1] + rny * 8,
+            stroke: pal.ink,
+            "stroke-width": 1.8
+          })
+        );
+      }
+    }
+
+    /* ---------- Layer 4: 原创「平行错位黑边荧光绿双刃光束」（Signal Blades） ---------- */
+    /* 主信号刃：从交汇区高速斜劈向右上 */
+    root.appendChild(
+      el("polygon", {
+        points: pts(blade(785, 760, 1625, 145, 15, 42)),
+        fill: pal.neon,
+        stroke: pal.neonOutline,
+        "stroke-width": 3,
+        "stroke-linejoin": "miter"
+      })
+    );
+    /* 错位副信号细刃：平行上方短切 */
+    root.appendChild(
+      el("polygon", {
+        points: pts(blade(965, 565, 1630, 75, 6.5, 22)),
+        fill: pal.neon,
+        stroke: pal.neonOutline,
+        "stroke-width": 2.2
+      })
+    );
+    /* 俯冲轴短切加速信号片（沿 Axis B 折射） */
+    root.appendChild(
+      el("polygon", {
+        points: pts(blade(1095, 405, 1635, 815, 11, 30)),
+        fill: pal.neon,
+        stroke: pal.neonOutline,
+        "stroke-width": 2.6
+      })
+    );
+    /* 交汇点高亮荧光绿黑边棱镜碎片 */
+    root.appendChild(
+      el("polygon", {
+        points: pts(prism(hubX - 24, hubY - 12, -0.58, 52, 20, 0.55)),
+        fill: pal.neon,
+        stroke: pal.neonOutline,
+        "stroke-width": 2.6
+      })
+    );
+
+    /* ---------- Layer 5: 交汇区高速飞散锐角碎屑 & 准星 ---------- */
+    for (var s = 0; s < 32; s++) {
+      var pickAxis = rnd() < 0.6;
+      var baseAng = pickAxis ? -0.62 : 0.64;
+      var along = (rnd() - 0.45) * 680;
+      var perp = (rnd() - 0.5) * 340;
+      var sx = hubX + Math.cos(baseAng) * along - Math.sin(baseAng) * perp;
+      var sy = hubY + Math.sin(baseAng) * along + Math.cos(baseAng) * perp;
+      if (sx < 560) continue; /* 严格保护左侧文案呼吸区 */
+      var rx = 8 + rnd() * 26;
+      var ry = 2.5 + rnd() * 9;
+      var mode = rnd();
+      if (mode < 0.24) {
+        /* 荧光绿黑边小碎棱镜 */
+        root.appendChild(
+          el("polygon", {
+            points: pts(prism(sx, sy, baseAng, rx, ry, 0.5)),
+            fill: pal.neon,
+            stroke: pal.neonOutline,
+            "stroke-width": 1.4
+          })
+        );
+      } else if (mode < 0.52) {
+        /* 空心锐角线框片 */
+        root.appendChild(
+          el("polygon", {
+            points: pts(prism(sx, sy, baseAng, rx * 1.15, ry * 1.25, 0.5)),
+            fill: "none",
+            stroke: pal.ink,
+            "stroke-width": 1.5
+          })
+        );
+      } else {
+        /* 实心纯黑刀片碎屑 */
+        root.appendChild(
+          el("polygon", {
+            points: pts(prism(sx, sy, baseAng, rx, ry, 0.6)),
+            fill: pal.ink
+          })
+        );
+      }
+    }
+
+    /* 精致十字坐标锚点 */
+    var crosses = [
+      [885, 290, 9],
+      [1440, 495, 11],
+      [1010, 740, 10],
+      [1315, 215, 9]
+    ];
+    for (var c = 0; c < crosses.length; c++) {
+      var cx = crosses[c][0];
+      var cy = crosses[c][1];
+      var cs = crosses[c][2];
+      var cc = c % 2 === 0 ? pal.ink : pal.neon;
       root.appendChild(
-        node("line", {
-          x1: cx2, y1: cy2 - cs, x2: cx2, y2: cy2 + cs,
-          stroke: cCol, "stroke-width": 1.2, opacity: cOp
+        el("line", { x1: cx - cs, y1: cy, x2: cx + cs, y2: cy, stroke: cc, "stroke-width": 2 })
+      );
+      root.appendChild(
+        el("line", { x1: cx, y1: cy - cs, x2: cx, y2: cy + cs, stroke: cc, "stroke-width": 2 })
+      );
+    }
+
+    svg.appendChild(root);
+  }
+
+  /* ========================================================================
+     Variant 2: MANIFESTO（首页关于区 — 原创交叉斜切菱形线框与轻盈薄荷速度带）
+     ======================================================================== */
+  function renderManifesto(svg, seed) {
+    var W = 1600;
+    var H = 840;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    var pal = palette();
+    var rnd = mulberry32(seed || 42);
+    var root = el("g", {});
+
+    /* 原创斜向对称平行薄荷速度带（由左上向右下与右上向左下轻盈交叉） */
+    var bands = [
+      [960, -80, 1650, 480, 86, 130, pal.manifestoSoft],
+      [1120, -60, 1660, 355, 34, 52, pal.manifestoMain],
+      [1480, -40, 740, 880, 48, 84, pal.manifestoSoft],
+      [1320, -60, 560, 890, 18, 30, pal.manifestoMain],
+      [-40, 520, 620, 890, 32, 60, pal.manifestoSoft]
+    ];
+    for (var i = 0; i < bands.length; i++) {
+      var b = bands[i];
+      root.appendChild(
+        el("polygon", {
+          points: pts(beam(b[0], b[1], b[2], b[3], b[4], b[5])),
+          fill: b[6]
+        })
+      );
+    }
+
+    /* 空心棱镜线框点缀 */
+    var frames = [
+      [1260, 390, -0.58, 220, 78],
+      [1310, 440, 0.56, 180, 62],
+      [280, 660, -0.54, 150, 46]
+    ];
+    for (var f = 0; f < frames.length; f++) {
+      var fr = frames[f];
+      root.appendChild(
+        el("polygon", {
+          points: pts(prism(fr[0], fr[1], fr[2], fr[3], fr[4], 0.45)),
+          fill: "none",
+          stroke: pal.manifestoLine,
+          "stroke-width": 1.8
+        })
+      );
+    }
+
+    /* 细长加速针群 */
+    for (var k = 0; k < 14; k++) {
+      var kx = 650 + rnd() * 920;
+      var ky = rnd() * 820;
+      var kang = (k % 2 === 0 ? -34 : 32) * (Math.PI / 180);
+      var klen = 120 + rnd() * 320;
+      root.appendChild(
+        el("line", {
+          x1: kx,
+          y1: ky,
+          x2: kx + Math.cos(kang) * klen,
+          y2: ky + Math.sin(kang) * klen,
+          stroke: pal.manifestoLine,
+          "stroke-width": 1.4,
+          opacity: 0.65
         })
       );
     }
 
     svg.appendChild(root);
-
-    /* 滚动视差 */
-    if (!REDUCED) {
-      var ticking = false;
-      var onScroll = function () {
-        if (ticking) return;
-        ticking = true;
-        window.requestAnimationFrame(function () {
-          var y = window.pageYOffset || document.documentElement.scrollTop;
-          var shift = Math.min(y, 1100) * 0.07;
-          svg.style.transform = "translate3d(0," + shift + "px,0) scale(1.05)";
-          ticking = false;
-        });
-      };
-      window.addEventListener("scroll", onScroll, { passive: true });
-      onScroll();
-    }
   }
 
-  /* ---------- 故障字图层 ---------- */
+  /* ========================================================================
+     Variant 3: SUBHEAD（归档、项目、文章页页头 — 右侧双轴斜切浓缩版）
+     ======================================================================== */
+  function renderSubhead(svg, seed) {
+    var W = 1600;
+    var H = 460;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    var pal = palette();
+    var rnd = mulberry32(seed || 51);
+    var root = el("g", {});
+
+    var cx = 1260 + (rnd() - 0.5) * 110;
+    var cy = 230 + (rnd() - 0.5) * 40;
+
+    /* 右侧平涂薄荷几何面 */
+    root.appendChild(
+      el("polygon", {
+        points: pts(prism(cx + 40, cy, -0.52, 340, 115, 0.5)),
+        fill: pal.mint,
+        opacity: 0.8
+      })
+    );
+
+    /* 空心棱镜框 */
+    root.appendChild(
+      el("polygon", {
+        points: pts(prism(cx - 20, cy + 10, -0.52, 230, 74, 0.5)),
+        fill: "none",
+        stroke: pal.inkWire,
+        "stroke-width": 1.6
+      })
+    );
+
+    /* 双轴高速黑梁（集中在右半 55%~100%，左侧留白给标题） */
+    root.appendChild(
+      el("polygon", {
+        points: pts(beam(860, 500, 1650, -30, 54, 18)),
+        fill: pal.ink,
+        opacity: 0.94
+      })
+    );
+    root.appendChild(
+      el("polygon", {
+        points: pts(beam(940, -40, 1640, 490, 22, 52)),
+        fill: pal.ink,
+        opacity: 0.88
+      })
+    );
+    /* 反切白缝 */
+    root.appendChild(
+      el("polygon", {
+        points: pts(beam(910, 480, 1610, 5, 7, 2)),
+        fill: pal.ice
+      })
+    );
+
+    /* 单道黑边荧光绿斜切信号刃 */
+    root.appendChild(
+      el("polygon", {
+        points: pts(blade(990, 455, 1630, 28, 10, 28)),
+        fill: pal.neon,
+        stroke: pal.neonOutline,
+        "stroke-width": 2.4
+      })
+    );
+
+    /* 微量碎屑 */
+    for (var d = 0; d < 14; d++) {
+      var dx = 920 + rnd() * 640;
+      var dy = 40 + rnd() * 380;
+      var rx = 6 + rnd() * 18;
+      var ry = 2 + rnd() * 6;
+      root.appendChild(
+        el("polygon", {
+          points: pts(prism(dx, dy, -0.56, rx, ry, 0.5)),
+          fill: rnd() < 0.32 ? pal.neon : pal.ink,
+          stroke: pal.neonOutline,
+          "stroke-width": rnd() < 0.32 ? 1.2 : 0
+        })
+      );
+    }
+
+    svg.appendChild(root);
+  }
+
+  function renderAllStages() {
+    var stages = document.querySelectorAll("[data-moss-stage]");
+    Array.prototype.forEach.call(stages, function (svg) {
+      var mode = svg.getAttribute("data-moss-stage") || "poster";
+      var seed = parseInt(svg.getAttribute("data-seed") || "26", 10);
+      if (mode === "manifesto") renderManifesto(svg, seed);
+      else if (mode === "subhead") renderSubhead(svg, seed);
+      else renderPoster(svg, seed);
+    });
+  }
+
+  /* 轻度滚动视差（仅对 Hero / Subhead，不打扰正文） */
+  function initParallax() {
+    if (REDUCED) return;
+    var heroStage = document.querySelector(
+      '.poster-hero [data-moss-stage], .sub-head [data-moss-stage], .article-head [data-moss-stage]'
+    );
+    if (!heroStage) return;
+    var ticking = false;
+    var update = function () {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function () {
+        var y = window.pageYOffset || document.documentElement.scrollTop;
+        var shift = Math.min(y, 900) * 0.08;
+        heroStage.style.transform = "translate3d(0," + shift.toFixed(1) + "px,0) scale(1.03)";
+        ticking = false;
+      });
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    update();
+  }
+
+  /* ---------- 黑白极性反色切换 ---------- */
+
+  function initTheme() {
+    var btns = document.querySelectorAll("[data-theme-toggle]");
+    var syncButtons = function () {
+      var dark = isDark();
+      Array.prototype.forEach.call(btns, function (btn) {
+        btn.setAttribute("aria-pressed", dark ? "true" : "false");
+        var label = btn.querySelector("[data-theme-label]");
+        if (label) label.textContent = dark ? "DARK" : "LIGHT";
+      });
+    };
+
+    syncButtons();
+
+    Array.prototype.forEach.call(btns, function (btn) {
+      btn.addEventListener("click", function () {
+        var next = isDark() ? "light" : "dark";
+        if (next === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        } else {
+          document.documentElement.removeAttribute("data-theme");
+        }
+        try {
+          window.localStorage.setItem(STORAGE_KEY, next);
+        } catch (err) {
+          /* ignore storage quota/privacy errors */
+        }
+        syncButtons();
+        renderAllStages();
+      });
+    });
+  }
+
+  /* ---------- 信号切片故障字 ---------- */
 
   function initGlitch() {
     var targets = document.querySelectorAll("[data-glitch]");
     Array.prototype.forEach.call(targets, function (host) {
+      if (host.getAttribute("data-glitch-ready") === "1") return;
       var text = host.getAttribute("data-glitch") || host.textContent;
-      if (!host.classList.contains("glitch")) host.classList.add("glitch");
+      host.classList.add("glitch");
+      host.setAttribute("data-glitch-ready", "1");
       ["a", "b"].forEach(function (variant) {
         var layer = document.createElement("span");
         layer.className = "glitch__layer glitch__layer--" + variant;
@@ -451,10 +657,181 @@
     });
   }
 
+  /* ---------- 导航交互 ---------- */
+
+  function initNav() {
+    var nav = document.querySelector(".nav");
+    if (!nav) return;
+
+    var toggle = nav.querySelector(".nav__toggle");
+    var links = nav.querySelector(".nav__links");
+
+    var onScroll = function () {
+      nav.classList.toggle("is-stuck", window.pageYOffset > 20);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    var closeMenu = function () {
+      nav.classList.remove("is-open");
+      if (toggle) toggle.setAttribute("aria-expanded", "false");
+    };
+
+    if (toggle && links) {
+      toggle.addEventListener("click", function () {
+        var open = nav.classList.toggle("is-open");
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      links.addEventListener("click", function (e) {
+        if (e.target.closest("a")) closeMenu();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && nav.classList.contains("is-open")) {
+          closeMenu();
+          toggle.focus();
+        }
+      });
+    }
+  }
+
+  /* ---------- 文章阅读进度条 ---------- */
+
+  function initReadProgress() {
+    var bar = document.querySelector(".read-progress__bar");
+    if (!bar) return;
+    var ticking = false;
+    var update = function () {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function () {
+        var doc = document.documentElement;
+        var max = doc.scrollHeight - window.innerHeight;
+        var ratio = max > 0 ? Math.min(1, Math.max(0, window.pageYOffset / max)) : 0;
+        bar.style.width = (ratio * 100).toFixed(2) + "%";
+        ticking = false;
+      });
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    update();
+  }
+
+  /* ---------- 代码块一键复制 ---------- */
+
+  function initCodeCopy() {
+    var blocks = document.querySelectorAll(".prose pre");
+    Array.prototype.forEach.call(blocks, function (pre) {
+      if (pre.parentNode && pre.parentNode.classList && pre.parentNode.classList.contains("code-wrap")) {
+        return;
+      }
+      var wrap = document.createElement("div");
+      wrap.className = "code-wrap";
+      pre.parentNode.insertBefore(wrap, pre);
+      wrap.appendChild(pre);
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "code-copy";
+      btn.textContent = "COPY";
+      btn.setAttribute("aria-label", "复制代码");
+      wrap.appendChild(btn);
+
+      var timer = null;
+      btn.addEventListener("click", function () {
+        var code = pre.querySelector("code");
+        var text = code ? code.textContent : pre.textContent;
+        var onSuccess = function () {
+          btn.textContent = "COPIED ✓";
+          btn.classList.add("is-done");
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            btn.textContent = "COPY";
+            btn.classList.remove("is-done");
+          }, 1800);
+        };
+        var fallback = function () {
+          try {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            onSuccess();
+          } catch (err) {
+            btn.textContent = "FAIL";
+          }
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(onSuccess, fallback);
+        } else {
+          fallback();
+        }
+      });
+    });
+
+    /* 移动端表格自动包裹横向滚动容器 */
+    var tables = document.querySelectorAll(".prose table");
+    Array.prototype.forEach.call(tables, function (tbl) {
+      if (tbl.parentNode && tbl.parentNode.classList && tbl.parentNode.classList.contains("table-scroll")) {
+        return;
+      }
+      var sc = document.createElement("div");
+      sc.className = "table-scroll";
+      tbl.parentNode.insertBefore(sc, tbl);
+      sc.appendChild(tbl);
+    });
+  }
+
+  /* ---------- 归档分类筛选（含实时计数与空态） ---------- */
+
+  function initFilters() {
+    var bar = document.querySelector("[data-filters]");
+    if (!bar) return;
+    var cards = document.querySelectorAll("[data-cat]");
+    var countNode = document.querySelector("[data-filter-count]");
+    var emptyNode = document.querySelector("[data-empty-state]");
+
+    var apply = function (want) {
+      var shown = 0;
+      Array.prototype.forEach.call(cards, function (card) {
+        var cats = (card.getAttribute("data-cat") || "").split(",");
+        var match = want === "all" || cats.indexOf(want) !== -1;
+        card.style.display = match ? "" : "none";
+        if (match) shown++;
+      });
+      if (countNode) {
+        countNode.textContent =
+          "SHOWING " + String(shown).padStart(2, "0") + " / " + String(cards.length).padStart(2, "0");
+      }
+      if (emptyNode) {
+        emptyNode.classList.toggle("is-visible", shown === 0);
+      }
+    };
+
+    bar.addEventListener("click", function (e) {
+      var btn = e.target.closest(".filter");
+      if (!btn) return;
+      var want = btn.getAttribute("data-filter") || "all";
+      Array.prototype.forEach.call(bar.querySelectorAll(".filter"), function (f) {
+        var active = f === btn;
+        f.classList.toggle("is-active", active);
+        f.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      apply(want);
+    });
+
+    apply("all");
+  }
+
   /* ---------- 滚动揭示 ---------- */
 
   function initReveal() {
     var items = document.querySelectorAll(".reveal");
+    if (!items.length) return;
     if (!("IntersectionObserver" in window) || REDUCED) {
       Array.prototype.forEach.call(items, function (n) {
         n.classList.add("is-in");
@@ -465,97 +842,17 @@
       function (entries) {
         entries.forEach(function (entry) {
           if (!entry.isIntersecting) return;
-          var delay = entry.target.getAttribute("data-delay") || 0;
+          var delay = parseInt(entry.target.getAttribute("data-delay") || "0", 10);
           setTimeout(function () {
             entry.target.classList.add("is-in");
-          }, parseInt(delay, 10));
+          }, delay);
           io.unobserve(entry.target);
         });
       },
-      { threshold: 0.14, rootMargin: "0px 0px -8% 0px" }
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
     );
     Array.prototype.forEach.call(items, function (n) {
       io.observe(n);
-    });
-  }
-
-  /* ---------- 技能条 ---------- */
-
-  function initSkills() {
-    var fills = document.querySelectorAll(".skill__fill");
-    if (!fills.length) return;
-    if (!("IntersectionObserver" in window)) {
-      Array.prototype.forEach.call(fills, function (f) {
-        f.classList.add("is-in");
-      });
-      return;
-    }
-    var io = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("is-in");
-          io.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.5 }
-    );
-    Array.prototype.forEach.call(fills, function (f) {
-      io.observe(f);
-    });
-  }
-
-  /* ---------- 导航 ---------- */
-
-  function initNav() {
-    var nav = document.querySelector(".nav");
-    if (!nav) return;
-
-    var toggle = nav.querySelector(".nav__toggle");
-    var links = nav.querySelector(".nav__links");
-
-    var onScroll = function () {
-      if (window.pageYOffset > 24) nav.classList.add("is-stuck");
-      else nav.classList.remove("is-stuck");
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-
-    if (toggle && links) {
-      toggle.addEventListener("click", function () {
-        var open = nav.classList.toggle("is-open");
-        toggle.setAttribute("aria-expanded", open ? "true" : "false");
-      });
-      links.addEventListener("click", function (e) {
-        if (e.target.closest("a")) {
-          nav.classList.remove("is-open");
-          toggle.setAttribute("aria-expanded", "false");
-        }
-      });
-    }
-  }
-
-  /* ---------- 文章筛选 ---------- */
-
-  function initFilters() {
-    var bar = document.querySelector("[data-filters]");
-    if (!bar) return;
-    var cards = document.querySelectorAll("[data-cat]");
-
-    bar.addEventListener("click", function (e) {
-      var btn = e.target.closest(".filter");
-      if (!btn) return;
-      var want = btn.getAttribute("data-filter");
-
-      Array.prototype.forEach.call(bar.querySelectorAll(".filter"), function (f) {
-        f.classList.toggle("is-active", f === btn);
-      });
-
-      Array.prototype.forEach.call(cards, function (card) {
-        var cats = (card.getAttribute("data-cat") || "").split(",");
-        var show = want === "all" || cats.indexOf(want) !== -1;
-        card.style.display = show ? "" : "none";
-      });
     });
   }
 
@@ -572,25 +869,15 @@
   /* ---------- 启动 ---------- */
 
   function boot() {
-    var fields = document.querySelectorAll("[data-shard-field]");
-    Array.prototype.forEach.call(fields, function (svg) {
-      var opts = {};
-      var raw = svg.getAttribute("data-shard-field");
-      if (raw) {
-        try {
-          opts = JSON.parse(raw);
-        } catch (err) {
-          opts = {};
-        }
-      }
-      shardField(svg, opts);
-    });
-
+    renderAllStages();
+    initParallax();
+    initTheme();
     initGlitch();
     initNav();
-    initReveal();
-    initSkills();
+    initReadProgress();
+    initCodeCopy();
     initFilters();
+    initReveal();
     initYear();
   }
 
@@ -600,5 +887,7 @@
     boot();
   }
 
-  window.MOSS = { shardField: shardField };
+  window.MOSS = {
+    renderAllStages: renderAllStages
+  };
 })();

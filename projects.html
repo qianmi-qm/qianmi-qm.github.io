@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>项目 // QIANMI</title>
 <meta name="description" content="QIANMI 的开源项目与实验作品。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23050706'/%3E%3Cpath d='M6 34 L34 6 L26 34 Z' fill='%2300ff41'/%3E%3Cpath d='M6 34 L34 6 L20 34 Z' fill='%23ffffff'/%3E%3C/svg%3E">
+<script>!function(){try{if(localStorage.getItem('moss-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}}()</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23ffffff'/%3E%3Cpolygon points='4,34 26,6 34,6 12,34' fill='%23060807'/%3E%3Cpolygon points='16,34 34,11 36,16 22,34' fill='%231df500' stroke='%23060807' stroke-width='1.5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700;800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Michroma&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/moss.css">
 </head>
 <body>
@@ -17,35 +18,44 @@
   <div class="wrap nav__inner">
     <a class="brand" href="index.html" aria-label="QIANMI 首页">
       <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true">
-        <rect width="40" height="40" fill="#050706"/>
-        <path d="M7 33 L33 7 L25 33 Z" fill="#00ff41"/>
-        <path d="M7 33 L33 7 L19 33 Z" fill="#fff"/>
+        <polygon points="3,3 31,3 37,9 37,37 9,37 3,31" fill="none" stroke="currentColor" stroke-width="2"/>
+        <polygon points="9,31 24,9 30,9 15,31" fill="currentColor"/>
+        <polygon points="18,31 30,14 33,19 24,31" fill="#1df500" stroke="#050706" stroke-width="1.4"/>
       </svg>
-      <span class="brand__text">Qian<em>mi</em></span>
+      <span class="brand__text">QIANMI<span class="brand__plus">//</span></span>
     </a>
+
     <div class="nav__links">
-      <a class="nav__link" href="index.html">主页</a>
-      <a class="nav__link" href="archive.html">文章</a>
-      <a class="nav__link" href="projects.html" aria-current="page">项目</a>
-      <a class="nav__gh" href="https://github.com/qianmi-qm" target="_blank" rel="noopener">
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-        GitHub
-      </a>
+      <a class="nav__link" href="index.html"><small>01</small>主页</a>
+      <a class="nav__link" href="archive.html"><small>02</small>文章</a>
+      <a class="nav__link" href="projects.html" aria-current="page"><small>03</small>项目</a>
+      <div class="nav__utils">
+        <button class="theme-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="切换黑白反色模式">
+          <span class="theme-btn__dot" aria-hidden="true"></span>
+          <span data-theme-label>LIGHT</span>
+        </button>
+        <a class="nav__gh" href="https://github.com/qianmi-qm" target="_blank" rel="noopener">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          GitHub
+        </a>
+      </div>
     </div>
+
     <button class="nav__toggle" type="button" aria-label="打开导航菜单" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
   </div>
 </nav>
 
-<header class="page-head">
-  <svg class="page-head__shards" data-shard-field='{"seed":77,"focal":{"x":0.22,"y":0.62},"flow":-145,"density":1.05,"beams":1,"contrast":0.42,"greenRatio":0.3}' aria-hidden="true"></svg>
-  <div class="page-head__veil"></div>
+<header class="sub-head">
+  <svg class="moss-stage" data-moss-stage="subhead" data-seed="77" aria-hidden="true"></svg>
+  <div class="sub-head__veil" aria-hidden="true"></div>
 
-  <div class="wrap page-head__inner">
-    <span class="kicker">Projects / 项目</span>
-    <h1 class="page-head__title"><span data-glitch="PROJECTS">PROJECTS</span></h1>
-    <div class="page-head__stat">
+  <div class="wrap sub-head__inner">
+    <span class="kicker">Projects / 项目清单</span>
+    <h1 class="sub-head__title"><span data-glitch="PROJECTS">PROJECTS</span></h1>
+    <p class="sub-head__desc">精选公开仓库：零构建 Vectorheart 个人博客与考研高等数学学习平台非商业开源精简版。</p>
+    <div class="sub-head__stats">
       <div><b>02</b><span>Repos</span></div>
       <div><b>09</b><span>Stack</span></div>
       <div><b>36</b><span>Commits</span></div>
@@ -53,62 +63,37 @@
   </div>
 </header>
 
-<!-- ========== 滚动提示 + 跑马灯 ========== -->
-<div class="scroll-hint scroll-hint--strip" aria-hidden="true">
-  <i></i>
-  <span>Scroll</span>
-</div>
-
-<div class="ticker" aria-hidden="true">
-  <div class="ticker__track">
-    <div class="ticker__group">
-      <span class="ticker__item">千米</span><span class="ticker__item">qianmi</span><span class="ticker__item">Kilometer</span>
-      <span class="ticker__item">千米</span><span class="ticker__item">qianmi</span><span class="ticker__item">Kilometer</span>
-      <span class="ticker__item">千米</span><span class="ticker__item">qianmi</span><span class="ticker__item">Kilometer</span>
-      <span class="ticker__item">千米</span><span class="ticker__item">qianmi</span><span class="ticker__item">Kilometer</span>
-      <span class="ticker__item">千米</span><span class="ticker__item">qianmi</span><span class="ticker__item">Kilometer</span>
-      <span class="ticker__item">千米</span><span class="ticker__item">qianmi</span><span class="ticker__item">Kilometer</span>
-    </div>
-    <div class="ticker__group">
-      <span class="ticker__item">千米</span><span class="ticker__item">qianmi</span><span class="ticker__item">Kilometer</span>
-      <span class="ticker__item">千米</span><span class="ticker__item">qianmi</span><span class="ticker__item">Kilometer</span>
-      <span class="ticker__item">千米</span><span class="ticker__item">qianmi</span><span class="ticker__item">Kilometer</span>
-      <span class="ticker__item">千米</span><span class="ticker__item">qianmi</span><span class="ticker__item">Kilometer</span>
-      <span class="ticker__item">千米</span><span class="ticker__item">qianmi</span><span class="ticker__item">Kilometer</span>
-      <span class="ticker__item">千米</span><span class="ticker__item">qianmi</span><span class="ticker__item">Kilometer</span>
-    </div>
-  </div>
-</div>
-
-<div class="neon-bar" aria-hidden="true"></div>
-
-<section class="sec sec--ink-2">
+<section class="sec">
   <div class="wrap">
     <div class="sec__head reveal">
       <span class="kicker">Selected / 01</span>
       <h2 class="sec__title">主要项目</h2>
-      <p class="sec__desc">精选公开仓库：零构建个人博客与考研数学平台非商业开源精简版。</p>
     </div>
 
     <div class="proj-grid">
-      <article class="proj-card reveal" data-delay="0">
-        <span class="proj-card__id">PRJ-001 / ACTIVE</span>
+      <article class="proj-card proj-card--light reveal" data-delay="0">
+        <div class="proj-card__top">
+          <span class="proj-card__id">PRJ-001</span>
+          <span class="proj-card__status">ACTIVE // v6</span>
+        </div>
         <h3 class="proj-card__name">qianmi-qm.github.io</h3>
         <p class="proj-card__desc">
-          本站。纯静态、零依赖、零构建的黑底终端风格博客：视觉层由 CSS 变量 +
-          程序化几何生成器构成，没有引入任何前端框架或主题。
+          本站。纯静态、零依赖、零构建的 Vectorheart 平面矢量风格个人博客：高对比白底与冰青空气层、原创双轴棱镜与千米测距矢量引擎、双轨信号带与一键黑白极性反色。
         </p>
         <div class="proj-card__stack">
-          <span>HTML</span><span>CSS</span><span>Vanilla JS</span><span>GitHub Pages</span>
+          <span>HTML</span><span>CSS</span><span>Vanilla JS</span><span>SVG Engine</span><span>GitHub Pages</span>
         </div>
         <div class="proj-card__links">
-          <a href="https://qianmi-qm.github.io" target="_blank" rel="noopener">Live →</a>
-          <a href="https://github.com/qianmi-qm/qianmi-qm.github.io" target="_blank" rel="noopener">Source →</a>
+          <a href="https://qianmi-qm.github.io" target="_blank" rel="noopener">Live ↗</a>
+          <a href="https://github.com/qianmi-qm/qianmi-qm.github.io" target="_blank" rel="noopener">Source ↗</a>
         </div>
       </article>
 
-      <article class="proj-card reveal" data-delay="80">
-        <span class="proj-card__id">PRJ-002 / OPEN SOURCE</span>
+      <article class="proj-card proj-card--light reveal" data-delay="80">
+        <div class="proj-card__top">
+          <span class="proj-card__id">PRJ-002</span>
+          <span class="proj-card__status">OPEN SOURCE</span>
+        </div>
         <h3 class="proj-card__name">kaoyan-math-platform</h3>
         <p class="proj-card__desc">
           考研高等数学学习平台（非商业开源精简版）：服务端防作弊计时练习、DSR 动态间隔复习、JWT 双 Token 轮换、Redis 缓存熔断、SSE 流式 AI 讲解（独立有界线程池 + 答案指纹复用 + 无 API Key 自动降级为参考解析），以及可选的向量语义召回与只读 MCP 端点。完整版题库 500 道，开源版按协议移除商业题库、保留 12 道示范题。
@@ -118,36 +103,33 @@
         </div>
         <div class="proj-card__links">
           <a href="posts/kaoyan-math-platform.html">Article →</a>
-          <a href="https://github.com/qianmi-qm/kaoyan-math-platform" target="_blank" rel="noopener">Source →</a>
+          <a href="https://github.com/qianmi-qm/kaoyan-math-platform" target="_blank" rel="noopener">Source ↗</a>
         </div>
       </article>
     </div>
   </div>
 </section>
 
-<div class="slant slant--2-ink" aria-hidden="true"></div>
+<div class="cut-bridge cut-bridge--to-inv" aria-hidden="true"></div>
 
-<section class="sec sec--ink">
-  <div class="wrap">
-    <div class="about-grid">
-      <div class="about-text reveal">
-        <span class="kicker">Building / 02</span>
-        <h2 class="sec__title" style="margin-bottom:1.4rem">建设中</h2>
-        <p>
-          完整商业版仍在持续迭代；后续把更多具备复用价值的后端与 AI 工程实验打磨干净后，会陆续整理到公开仓库。
-          路过的朋友也可以直接去我的 GitHub 主页逛逛。
-        </p>
-      </div>
-      <aside class="about-facts reveal" data-delay="120">
-        <p class="mono" style="margin:0;font-size:0.8rem;letter-spacing:0.18em;color:var(--neon)">
-          STATUS: <span style="color:var(--paper)">LOADING…</span>
-        </p>
-        <p style="margin:0.9rem 0 1.4rem;font-size:0.9rem;color:var(--grey-55);line-height:1.8">
-          慢慢来，比较快。
-        </p>
-        <a class="btn btn--ghost" href="https://github.com/qianmi-qm" target="_blank" rel="noopener"><span>前往 GitHub 主页 →</span></a>
-      </aside>
+<section class="sec sec--invert">
+  <div class="wrap roadmap-box">
+    <div class="reveal">
+      <span class="kicker">Building / 02</span>
+      <h2 class="sec__title">建设中</h2>
+      <p class="sec__desc" style="max-width:56ch;line-height:1.95">
+        完整商业版仍在持续迭代；后续把更多具备复用价值的后端与 AI 工程实验打磨干净后，会陆续整理到公开仓库。
+        路过的朋友也可以直接去我的 GitHub 主页逛逛。
+      </p>
     </div>
+
+    <aside class="roadmap-panel reveal" data-delay="100">
+      <p class="roadmap-panel__status">STATUS // LOADING…</p>
+      <p class="roadmap-panel__note">
+        慢慢来，比较快。持续打磨可复用、可验证的工程骨架。
+      </p>
+      <a class="btn btn--neon" href="https://github.com/qianmi-qm" target="_blank" rel="noopener"><span>前往 GitHub 主页 ↗</span></a>
+    </aside>
   </div>
 </section>
 
@@ -155,14 +137,14 @@
   <div class="wrap">
     <div class="footer__top">
       <div class="footer__brand">
-        <span class="brand__text">Qian<em>mi</em></span>
+        <span class="brand__text">QIANMI<span class="brand__plus">//</span></span>
         <p>命里有时终须有，命里无时莫强求</p>
       </div>
       <div class="footer__cols">
         <div class="footer__col">
-          <h4>关于</h4>
+          <h4>导览</h4>
           <ul>
-            <li><a href="index.html">首页</a></li>
+            <li><a href="index.html">主页</a></li>
             <li><a href="archive.html">文章</a></li>
             <li><a href="projects.html">项目</a></li>
           </ul>
@@ -178,6 +160,7 @@
     </div>
     <div class="footer__bottom">
       <span>© <span data-year>2026</span> QIANMI · ALL RIGHTS RESERVED</span>
+      <span class="footer__sig">BY QIANMI</span>
     </div>
   </div>
 </footer>
