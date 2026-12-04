@@ -145,8 +145,9 @@
   }
 
   /* ========================================================================
-     Variant 1: POSTER（QIANMI 原创双轴高速棱镜折流 + 千米测距标尺轨道）
-     保留同源 Vectorheart 高对比平面语言，构图与符号 100% 原创
+     Variant 1: POSTER（QIANMI 原创强消失点透视桁架空间 + 阶梯折射荧光绿光轨）
+     保留第一版最具冲击力的 1/z 单点高速纵深与钢桁架语言，
+     通过重构消失点位置、千米透视测距轨、悬浮线框环与阶梯错位光轨实现 100% 原创构图
      ======================================================================== */
   function renderPoster(svg, seed) {
     var W = 1600;
@@ -159,252 +160,290 @@
     var rnd = mulberry32(seed || 26);
     var root = el("g", {});
 
-    /* 双轴交汇核心（位于画布右中偏下，避开左下标题与右上遥测标尺） */
-    var hubX = 1170;
-    var hubY = 475;
+    /* 原创广角消失点：右中黄金位，四向辐射自然平衡左右重心 */
+    var vpX = 1275;
+    var vpY = 368;
 
-    /* ---------- Layer 0: 原创平涂薄荷绿大棱镜底块 ---------- */
-    var mintShapes = [
-      prism(1180, 410, -0.58, 430, 145, 0.55),
-      prism(1360, 690, 0.46, 360, 110, -0.4),
-      prism(870, 140, -0.58, 290, 74, 0.5)
+    /* ---------- Layer 0: 平涂薄荷绿透视空间面（四向均衡铺陈，打破纯白孤岛） ---------- */
+    var mintPlanes = [
+      /* 左上至中上大透视扇面 */
+      [
+        [vpX - 40, vpY - 24],
+        [180, -30],
+        [-40, 260],
+        [880, 320]
+      ],
+      /* 中下通透薄荷切面 */
+      [
+        [vpX - 95, vpY + 26],
+        [430, 620],
+        [780, 990],
+        [1185, 515]
+      ],
+      /* 右侧边缘呼吸面 */
+      [
+        [vpX + 35, vpY - 12],
+        [1635, 110],
+        [1635, 520],
+        [1345, 415]
+      ]
     ];
-    for (var m = 0; m < mintShapes.length; m++) {
+    for (var mp = 0; mp < mintPlanes.length; mp++) {
       root.appendChild(
         el("polygon", {
-          points: pts(mintShapes[m]),
-          fill: m === 2 ? pal.mintSoft : pal.mint,
-          opacity: 0.92
+          points: pts(mintPlanes[mp]),
+          fill: mp === 0 ? pal.mintSoft : pal.mint,
+          opacity: mp === 0 ? 0.92 : 0.88
         })
       );
     }
 
-    /* ---------- Layer 1: 原创空心多面体线框棱镜（Wireframe Facets） ---------- */
-    var wirePrisms = [
-      { cx: 1125, cy: 430, ang: -0.58, rx: 320, ry: 115, sk: 0.5, sw: 1.8 },
-      { cx: 1215, cy: 505, ang: -0.58, rx: 250, ry: 82, sk: 0.5, sw: 1.4 },
-      { cx: 1265, cy: 365, ang: 0.46, rx: 290, ry: 72, sk: -0.45, sw: 1.6 },
-      { cx: 955, cy: 260, ang: -0.58, rx: 160, ry: 48, sk: 0.55, sw: 1.3 }
+    /* ---------- Layer 1: 悬浮空心线框透视切环（原创数字建筑层次） ---------- */
+    var wireRings = [
+      { cx: 880, cy: 330, ang: -0.24, rx: 245, ry: 86, sk: 0.48, sw: 1.4 },
+      { cx: 470, cy: 185, ang: -0.32, rx: 190, ry: 58, sk: 0.52, sw: 1.3 },
+      { cx: 1035, cy: 525, ang: 0.42, rx: 210, ry: 64, sk: -0.42, sw: 1.5 }
     ];
-    for (var wp = 0; wp < wirePrisms.length; wp++) {
-      var w = wirePrisms[wp];
+    for (var wr = 0; wr < wireRings.length; wr++) {
+      var r0 = wireRings[wr];
       root.appendChild(
         el("polygon", {
-          points: pts(prism(w.cx, w.cy, w.ang, w.rx, w.ry, w.sk)),
+          points: pts(prism(r0.cx, r0.cy, r0.ang, r0.rx, r0.ry, r0.sk)),
           fill: "none",
-          stroke: wp === 1 ? pal.neon : pal.inkWire,
-          "stroke-width": w.sw
+          stroke: wr === 2 ? pal.neon : pal.inkWire,
+          "stroke-width": r0.sw
         })
       );
     }
 
-    /* ---------- Layer 2: 双轴主黑结构切流（Axis A 升空主轴 + Axis B 俯冲反切轴） ---------- */
-    /* Axis A：从底中偏左向右上角凌厉升空 */
-    var axisA = [
-      [510, 1020, 1690, 165, 96, 26],
-      [695, 1020, 1690, 315, 58, 12],
-      [840, 1030, 1680, 445, 24, 6],
-      [340, 1010, 1520, -40, 14, 4]
-    ];
-    /* Axis B：从顶部中偏左向右下角反切俯冲，与 Axis A 剧烈交叉 */
-    var axisB = [
-      [560, -70, 1660, 745, 52, 92],
-      [790, -60, 1670, 585, 18, 42],
-      [420, -50, 1540, 990, 9, 26]
+    /* ---------- Layer 2: 主透视建筑结构梁 + X/N 形钢桁架支杆 ---------- */
+    /* 每条主梁：[终点x, 终点y, 远端宽, 近端宽] — 均匀向左上/左中/左下/中下/右上/右下张开 */
+    var mainBeams = [
+      [290, -70, 3, 54],       /* 0: 冲向中左上（给左上方强骨架配重） */
+      [-100, 95, 4, 92],       /* 1: 冲向左上角 */
+      [-110, 290, 5, 76],      /* 2: 冲向左中上 */
+      [-70, 745, 4, 62],       /* 3: 冲向左下边缘（穿底托住左下） */
+      [350, 1020, 5, 84],      /* 4: 冲向中左下 */
+      [890, 1020, 4, 54],      /* 5: 冲向中右下 */
+      [1520, 1020, 4, 38],     /* 6: 冲向右下 */
+      [1665, 585, 5, 96],      /* 7: 冲向右中下 */
+      [1665, 165, 4, 68],      /* 8: 冲向右上 */
+      [1040, -65, 3, 30]       /* 9: 冲向右上方 */
     ];
 
-    /* 绘制 Axis B（底层反切结构） */
-    for (var ib = 0; ib < axisB.length; ib++) {
-      var bb = axisB[ib];
-      root.appendChild(
-        el("polygon", {
-          points: pts(beam(bb[0], bb[1], bb[2], bb[3], bb[4], bb[5])),
-          fill: pal.ink,
-          opacity: ib === 2 ? 0.65 : 0.94
-        })
-      );
-      /* 主反切梁内嵌白色精密割缝 */
-      if (ib === 0) {
-        var cutB0 = lerpPt([bb[0], bb[1]], [bb[2], bb[3]], 0.12);
-        var cutB1 = lerpPt([bb[0], bb[1]], [bb[2], bb[3]], 0.94);
+    /* 相邻主透视梁之间生成精密交叉钢桁架支杆（经典强透视建筑骨架！） */
+    var trussPairs = [
+      [0, 1, [0.16, 0.26, 0.39, 0.55, 0.75, 0.94]],
+      [1, 2, [0.15, 0.25, 0.37, 0.52, 0.7, 0.9]],
+      [3, 4, [0.18, 0.3, 0.44, 0.62, 0.82]],
+      [4, 5, [0.16, 0.28, 0.43, 0.62, 0.84]],
+      [7, 8, [0.2, 0.38, 0.62, 0.86]]
+    ];
+    for (var tp = 0; tp < trussPairs.length; tp++) {
+      var bA = mainBeams[trussPairs[tp][0]];
+      var bB = mainBeams[trussPairs[tp][1]];
+      var stops = trussPairs[tp][2];
+      for (var si = 0; si < stops.length - 1; si++) {
+        var pA1 = lerpPt([vpX, vpY], [bA[0], bA[1]], stops[si]);
+        var pB1 = lerpPt([vpX, vpY], [bB[0], bB[1]], stops[si]);
+        var pA2 = lerpPt([vpX, vpY], [bA[0], bA[1]], stops[si + 1]);
+        var pB2 = lerpPt([vpX, vpY], [bB[0], bB[1]], stops[si + 1]);
+        var strutW = lerp(2.8, 12.5, stops[si]);
         root.appendChild(
           el("polygon", {
-            points: pts(beam(cutB0[0], cutB0[1] - 5, cutB1[0], cutB1[1] - 9, 4, 14)),
-            fill: pal.cut
+            points: pts(beam(pA1[0], pA1[1], pB2[0], pB2[1], strutW * 0.65, strutW)),
+            fill: pal.ink
           })
         );
+        if (si % 2 === 0) {
+          root.appendChild(
+            el("polygon", {
+              points: pts(beam(pB1[0], pB1[1], pA2[0], pA2[1], strutW * 0.45, strutW * 0.78)),
+              fill: pal.ink,
+              opacity: 0.88
+            })
+          );
+        }
       }
     }
 
-    /* 绘制 Axis A（前景高速主切流） */
-    for (var ia = 0; ia < axisA.length; ia++) {
-      var ba = axisA[ia];
+    /* 绘制所有主透视黑梁 + 内部反切亮缝 */
+    for (var mb = 0; mb < mainBeams.length; mb++) {
+      var bm = mainBeams[mb];
       root.appendChild(
         el("polygon", {
-          points: pts(beam(ba[0], ba[1], ba[2], ba[3], ba[4], ba[5])),
+          points: pts(beam(vpX, vpY, bm[0], bm[1], bm[2], bm[3])),
           fill: pal.ink,
-          opacity: ia === 3 ? 0.55 : 0.98
+          opacity: mb === 3 ? 0.82 : 0.98
         })
       );
-      if (ia === 0 || ia === 1) {
-        var cA0 = lerpPt([ba[0], ba[1]], [ba[2], ba[3]], 0.08);
-        var cA1 = lerpPt([ba[0], ba[1]], [ba[2], ba[3]], 0.92);
+      if (bm[3] >= 54) {
+        var sP0 = lerpPt([vpX, vpY], [bm[0], bm[1]], 0.14);
+        var sP1 = lerpPt([vpX, vpY], [bm[0], bm[1]], 0.96);
         root.appendChild(
           el("polygon", {
-            points: pts(beam(cA0[0], cA0[1] + 7, cA1[0], cA1[1] + 2, 12, 3)),
+            points: pts(beam(sP0[0], sP0[1] - 4, sP1[0], sP1[1] - 11, 1.4, 10)),
             fill: pal.cut
           })
         );
+        if (bm[3] >= 76) {
+          root.appendChild(
+            el("polygon", {
+              points: pts(beam(sP0[0], sP0[1] + 6, sP1[0], sP1[1] + 18, 1, 5.5)),
+              fill: pal.cut,
+              opacity: 0.92
+            })
+          );
+        }
       }
     }
 
-    /* ---------- Layer 3: 原创「千米测距刻度轨」（Metric Distance Scale） ---------- */
-    var rStart = [585, 860];
-    var rEnd = [1575, 130];
+    /* ---------- Layer 3: 原创「千米透视测距刻度轨」（取代原图左上孔洞高架） ---------- */
+    /* 沿消失点向左上延伸的精密透视刻度线，间距按 1/z 非线性拉开 */
+    var scaleEnd = [80, -35];
+    var sDx = scaleEnd[0] - vpX;
+    var sDy = scaleEnd[1] - vpY;
+    var sLen = Math.hypot(sDx, sDy) || 1;
+    var sNx = -sDy / sLen;
+    var sNy = sDx / sLen;
     root.appendChild(
       el("line", {
-        x1: rStart[0],
-        y1: rStart[1],
-        x2: rEnd[0],
-        y2: rEnd[1],
+        x1: vpX,
+        y1: vpY,
+        x2: scaleEnd[0],
+        y2: scaleEnd[1],
         stroke: pal.ink,
         "stroke-width": 1.6
       })
     );
-    var rdx = rEnd[0] - rStart[0];
-    var rdy = rEnd[1] - rStart[1];
-    var rLen = Math.hypot(rdx, rdy) || 1;
-    var rnx = -rdy / rLen;
-    var rny = rdx / rLen;
-    var ticks = 28;
-    for (var tk = 1; tk < ticks; tk++) {
-      var t = tk / ticks;
-      var tp = lerpPt(rStart, rEnd, t);
-      var major = tk % 5 === 0;
-      var tLen = major ? 28 : 11;
+    var pStops = [0.14, 0.19, 0.25, 0.32, 0.4, 0.49, 0.59, 0.7, 0.82, 0.95];
+    for (var ps = 0; ps < pStops.length; ps++) {
+      var st = pStops[ps];
+      var pt = lerpPt([vpX, vpY], scaleEnd, st);
+      var major = ps % 3 === 0;
+      var tickH = lerp(6, major ? 34 : 18, st);
       root.appendChild(
         el("line", {
-          x1: tp[0],
-          y1: tp[1],
-          x2: tp[0] - rnx * tLen,
-          y2: tp[1] - rny * tLen,
+          x1: pt[0],
+          y1: pt[1],
+          x2: pt[0] - sNx * tickH,
+          y2: pt[1] - sNy * tickH,
           stroke: major ? pal.neon : pal.ink,
-          "stroke-width": major ? 3.2 : 1.5
+          "stroke-width": lerp(1.2, major ? 3.4 : 2.1, st)
         })
       );
-      if (major) {
-        root.appendChild(
-          el("line", {
-            x1: tp[0],
-            y1: tp[1],
-            x2: tp[0] + rnx * 8,
-            y2: tp[1] + rny * 8,
-            stroke: pal.ink,
-            "stroke-width": 1.8
-          })
-        );
-      }
     }
 
-    /* ---------- Layer 4: 原创「平行错位黑边荧光绿双刃光束」（Signal Blades） ---------- */
-    /* 主信号刃：从交汇区高速斜劈向右上 */
+    /* 补充放射状极细加速线束（增强高速空间感） */
+    for (var rl = 0; rl < 14; rl++) {
+      var ang = Math.PI * 0.58 + rnd() * Math.PI * 1.15;
+      var dist = 480 + rnd() * 1040;
+      var ex = vpX + Math.cos(ang) * dist;
+      var ey = vpY + Math.sin(ang) * dist;
+      root.appendChild(
+        el("polygon", {
+          points: pts(beam(vpX, vpY, ex, ey, 0.7, 1.8 + rnd() * 6.5)),
+          fill: pal.ink,
+          opacity: 0.38 + rnd() * 0.48
+        })
+      );
+    }
+
+    /* ---------- Layer 4: 消失点碎裂星团 ---------- */
+    for (var db = 0; db < 30; db++) {
+      var dAng = rnd() * Math.PI * 2;
+      var dRad = 18 + Math.pow(rnd(), 1.6) * 240;
+      var cx = vpX + Math.cos(dAng) * dRad * 1.2;
+      var cy = vpY + Math.sin(dAng) * dRad * 0.85;
+      var s1 = 4 + rnd() * 16;
+      var s2 = 2 + rnd() * 7.5;
+      var rot = (dAng * 180) / Math.PI;
+      var isNeonShard = rnd() < 0.26;
+      root.appendChild(
+        el("polygon", {
+          points: pts([
+            [cx - s1, cy - s2 * 0.4],
+            [cx + s1 * 0.9, cy],
+            [cx - s1 * 0.3, cy + s2]
+          ]),
+          fill: isNeonShard ? pal.neon : pal.ink,
+          stroke: isNeonShard ? pal.neonOutline : "none",
+          "stroke-width": isNeonShard ? 1.2 : 0,
+          transform: "rotate(" + rot.toFixed(1) + " " + cx.toFixed(1) + " " + cy.toFixed(1) + ")"
+        })
+      );
+    }
+
+    /* ---------- Layer 5: 原创「黑描边荧光绿高速锥形光轨组」（锐利干脆，服从 1/z 透视） ---------- */
+    /* 光轨 1：沿左上方主透视脊线高速切出，把荧光绿能量带入左半画布 */
     root.appendChild(
       el("polygon", {
-        points: pts(blade(785, 760, 1625, 145, 15, 42)),
+        points: pts(beam(vpX - 18, vpY - 8, 120, -45, 2.6, 19)),
         fill: pal.neon,
         stroke: pal.neonOutline,
-        "stroke-width": 3,
+        "stroke-width": 2.3,
         "stroke-linejoin": "miter"
       })
     );
-    /* 错位副信号细刃：平行上方短切 */
+
+    /* 光轨 2A：中下前景主锥形光轨（一剑直劈底边，彻底告别粗钝折角） */
     root.appendChild(
       el("polygon", {
-        points: pts(blade(965, 565, 1630, 75, 6.5, 22)),
+        points: pts(beam(vpX - 12, vpY + 8, 635, 995, 2.6, 25)),
         fill: pal.neon,
         stroke: pal.neonOutline,
-        "stroke-width": 2.2
+        "stroke-width": 2.6,
+        "stroke-linejoin": "miter"
       })
     );
-    /* 俯冲轴短切加速信号片（沿 Axis B 折射） */
+    /* 光轨 2B：平行错位细副绿刃 + 极细黑加速伴生线 */
     root.appendChild(
       el("polygon", {
-        points: pts(blade(1095, 405, 1635, 815, 11, 30)),
+        points: pts(beam(vpX - 4, vpY + 14, 795, 995, 1.8, 9.5)),
         fill: pal.neon,
         stroke: pal.neonOutline,
-        "stroke-width": 2.6
+        "stroke-width": 1.9
       })
     );
-    /* 交汇点高亮荧光绿黑边棱镜碎片 */
     root.appendChild(
-      el("polygon", {
-        points: pts(prism(hubX - 24, hubY - 12, -0.58, 52, 20, 0.55)),
-        fill: pal.neon,
-        stroke: pal.neonOutline,
-        "stroke-width": 2.6
+      el("line", {
+        x1: vpX - 28,
+        y1: vpY + 22,
+        x2: 590,
+        y2: 995,
+        stroke: pal.ink,
+        "stroke-width": 1.7
       })
     );
 
-    /* ---------- Layer 5: 交汇区高速飞散锐角碎屑 & 准星 ---------- */
-    for (var s = 0; s < 32; s++) {
-      var pickAxis = rnd() < 0.6;
-      var baseAng = pickAxis ? -0.62 : 0.64;
-      var along = (rnd() - 0.45) * 680;
-      var perp = (rnd() - 0.5) * 340;
-      var sx = hubX + Math.cos(baseAng) * along - Math.sin(baseAng) * perp;
-      var sy = hubY + Math.sin(baseAng) * along + Math.cos(baseAng) * perp;
-      if (sx < 560) continue; /* 严格保护左侧文案呼吸区 */
-      var rx = 8 + rnd() * 26;
-      var ry = 2.5 + rnd() * 9;
-      var mode = rnd();
-      if (mode < 0.24) {
-        /* 荧光绿黑边小碎棱镜 */
-        root.appendChild(
-          el("polygon", {
-            points: pts(prism(sx, sy, baseAng, rx, ry, 0.5)),
-            fill: pal.neon,
-            stroke: pal.neonOutline,
-            "stroke-width": 1.4
-          })
-        );
-      } else if (mode < 0.52) {
-        /* 空心锐角线框片 */
-        root.appendChild(
-          el("polygon", {
-            points: pts(prism(sx, sy, baseAng, rx * 1.15, ry * 1.25, 0.5)),
-            fill: "none",
-            stroke: pal.ink,
-            "stroke-width": 1.5
-          })
-        );
-      } else {
-        /* 实心纯黑刀片碎屑 */
-        root.appendChild(
-          el("polygon", {
-            points: pts(prism(sx, sy, baseAng, rx, ry, 0.6)),
-            fill: pal.ink
-          })
-        );
-      }
-    }
+    /* 光轨 3：右下方锋利高速短切信号刃 */
+    root.appendChild(
+      el("polygon", {
+        points: pts(beam(vpX + 18, vpY + 14, 1650, 725, 2.6, 22)),
+        fill: pal.neon,
+        stroke: pal.neonOutline,
+        "stroke-width": 2.3
+      })
+    );
 
-    /* 精致十字坐标锚点 */
-    var crosses = [
-      [885, 290, 9],
-      [1440, 495, 11],
-      [1010, 740, 10],
-      [1315, 215, 9]
+    /* ---------- Layer 6: 全画幅均衡分布的精细工程十字锚点 ---------- */
+    var marks = [
+      [420, 145, 9],
+      [935, 195, 10],
+      [1460, 485, 11],
+      [1135, 760, 9],
+      [355, 830, 8]
     ];
-    for (var c = 0; c < crosses.length; c++) {
-      var cx = crosses[c][0];
-      var cy = crosses[c][1];
-      var cs = crosses[c][2];
-      var cc = c % 2 === 0 ? pal.ink : pal.neon;
+    for (var mk = 0; mk < marks.length; mk++) {
+      var mx = marks[mk][0];
+      var my = marks[mk][1];
+      var ms = marks[mk][2];
+      var col = mk % 2 === 1 ? pal.neon : pal.ink;
       root.appendChild(
-        el("line", { x1: cx - cs, y1: cy, x2: cx + cs, y2: cy, stroke: cc, "stroke-width": 2 })
+        el("line", { x1: mx - ms, y1: my, x2: mx + ms, y2: my, stroke: col, "stroke-width": 2 })
       );
       root.appendChild(
-        el("line", { x1: cx, y1: cy - cs, x2: cx, y2: cy + cs, stroke: cc, "stroke-width": 2 })
+        el("line", { x1: mx, y1: my - ms, x2: mx, y2: my + ms, stroke: col, "stroke-width": 2 })
       );
     }
 
@@ -484,7 +523,8 @@
   }
 
   /* ========================================================================
-     Variant 3: SUBHEAD（归档、项目、文章页页头 — 右侧双轴斜切浓缩版）
+     Variant 3: SUBHEAD（归档、项目、文章页页头 — 首页同级精密强透视桁架横幅）
+     所有主梁贯通画框边缘无断头，配 X 形交叉钢桁架、测距刻度、悬浮线框与双道锥形荧光绿光轨
      ======================================================================== */
   function renderSubhead(svg, seed) {
     var W = 1600;
@@ -497,75 +537,245 @@
     var rnd = mulberry32(seed || 51);
     var root = el("g", {});
 
-    var cx = 1260 + (rnd() - 0.5) * 110;
-    var cy = 230 + (rnd() - 0.5) * 40;
+    /* 消失点稳稳锚定在右侧黄金可视区内，绝不跑出画面边缘 */
+    var vpX = 1285 + (rnd() - 0.5) * 65;
+    var vpY = 178 + (rnd() - 0.5) * 34;
 
-    /* 右侧平涂薄荷几何面 */
+    /* Layer 0: 平涂薄荷绿透视空间扇面 */
+    var mintFans = [
+      [
+        [vpX - 24, vpY - 12],
+        [480, -30],
+        [360, 500],
+        [1060, 500]
+      ],
+      [
+        [vpX + 20, vpY - 10],
+        [1640, 20],
+        [1640, 410],
+        [1360, 250]
+      ]
+    ];
+    for (var mf = 0; mf < mintFans.length; mf++) {
+      root.appendChild(
+        el("polygon", {
+          points: pts(mintFans[mf]),
+          fill: mf === 0 ? pal.mintSoft : pal.mint,
+          opacity: mf === 0 ? 0.92 : 0.86
+        })
+      );
+    }
+
+    /* Layer 1: 悬浮空心线框切环 */
+    var rings = [
+      { cx: 1015, cy: 195, ang: -0.26, rx: 195, ry: 62, sk: 0.48, sw: 1.4 },
+      { cx: 1125, cy: 320, ang: 0.36, rx: 155, ry: 48, sk: -0.44, sw: 1.3 }
+    ];
+    for (var ri = 0; ri < rings.length; ri++) {
+      var rg = rings[ri];
+      root.appendChild(
+        el("polygon", {
+          points: pts(prism(rg.cx, rg.cy, rg.ang, rg.rx, rg.ry, rg.sk)),
+          fill: "none",
+          stroke: ri === 1 ? pal.neon : pal.inkWire,
+          "stroke-width": rg.sw
+        })
+      );
+    }
+
+    /* Layer 2: 7 根全贯通冲出画框边缘的强透视黑梁（彻底杜绝中途平头截断） */
+    var jitter = (rnd() - 0.5) * 70;
+    var rays = [
+      [340 + jitter, -65, 2.4, 34],     /* 0: 掠过顶左上方冲出顶边 */
+      [710 + jitter, -65, 3, 46],       /* 1: 冲出中上顶边 */
+      [470 + jitter, 535, 3.5, 58],     /* 2: 冲出左下底边 */
+      [840 + jitter, 535, 3.5, 50],     /* 3: 冲出中下底边 */
+      [1240 + jitter * 0.5, 535, 3, 36],/* 4: 冲出右下底边 */
+      [1685, 395 + jitter * 0.4, 4, 68],/* 5: 冲出右中下边缘 */
+      [1685, 18 + jitter * 0.3, 3.2, 46]/* 6: 冲出右上边缘 */
+    ];
+
+    /* Layer 3: 真正精密的 X 形交叉透视钢桁架支杆 */
+    var pairs = [
+      [0, 1, [0.16, 0.28, 0.43, 0.61, 0.82, 0.98]],
+      [2, 3, [0.15, 0.26, 0.39, 0.55, 0.74, 0.95]],
+      [3, 4, [0.18, 0.33, 0.52, 0.75, 0.96]],
+      [5, 6, [0.18, 0.34, 0.54, 0.78, 0.98]]
+    ];
+    for (var pi = 0; pi < pairs.length; pi++) {
+      var aRay = rays[pairs[pi][0]];
+      var bRay = rays[pairs[pi][1]];
+      var pStops = pairs[pi][2];
+      for (var si = 0; si < pStops.length - 1; si++) {
+        var a1 = lerpPt([vpX, vpY], [aRay[0], aRay[1]], pStops[si]);
+        var b1 = lerpPt([vpX, vpY], [bRay[0], bRay[1]], pStops[si]);
+        var a2 = lerpPt([vpX, vpY], [aRay[0], aRay[1]], pStops[si + 1]);
+        var b2 = lerpPt([vpX, vpY], [bRay[0], bRay[1]], pStops[si + 1]);
+        var sw = lerp(2.2, 9.5, pStops[si]);
+        root.appendChild(
+          el("polygon", {
+            points: pts(beam(a1[0], a1[1], b2[0], b2[1], sw * 0.65, sw)),
+            fill: pal.ink
+          })
+        );
+        if (si % 2 === 0) {
+          root.appendChild(
+            el("polygon", {
+              points: pts(beam(b1[0], b1[1], a2[0], a2[1], sw * 0.45, sw * 0.75)),
+              fill: pal.ink,
+              opacity: 0.88
+            })
+          );
+        }
+      }
+    }
+
+    /* 绘制主透视黑梁 + 精细反切白缝 */
+    for (var i = 0; i < rays.length; i++) {
+      var r = rays[i];
+      root.appendChild(
+        el("polygon", {
+          points: pts(beam(vpX, vpY, r[0], r[1], r[2], r[3])),
+          fill: pal.ink,
+          opacity: i === 0 ? 0.82 : 0.97
+        })
+      );
+      if (r[3] >= 46) {
+        var p0 = lerpPt([vpX, vpY], [r[0], r[1]], 0.14);
+        var p1 = lerpPt([vpX, vpY], [r[0], r[1]], 0.96);
+        root.appendChild(
+          el("polygon", {
+            points: pts(beam(p0[0], p0[1] - 3, p1[0], p1[1] - 8, 1.2, 8.5)),
+            fill: pal.ice
+          })
+        );
+      }
+    }
+
+    /* Layer 4: 非线性透视测距刻度线 + 放射极细加速线 */
+    var mEnd = [535 + jitter, -55];
+    var mdx = mEnd[0] - vpX;
+    var mdy = mEnd[1] - vpY;
+    var mLen = Math.hypot(mdx, mdy) || 1;
+    var mnx = -mdy / mLen;
+    var mny = mdx / mLen;
     root.appendChild(
-      el("polygon", {
-        points: pts(prism(cx + 40, cy, -0.52, 340, 115, 0.5)),
-        fill: pal.mint,
-        opacity: 0.8
+      el("line", {
+        x1: vpX,
+        y1: vpY,
+        x2: mEnd[0],
+        y2: mEnd[1],
+        stroke: pal.ink,
+        "stroke-width": 1.4
       })
     );
+    var tStops = [0.16, 0.24, 0.34, 0.46, 0.6, 0.76, 0.93];
+    for (var ti = 0; ti < tStops.length; ti++) {
+      var ts = tStops[ti];
+      var tPt = lerpPt([vpX, vpY], mEnd, ts);
+      var isMaj = ti % 2 === 0;
+      var th = lerp(5, isMaj ? 24 : 13, ts);
+      root.appendChild(
+        el("line", {
+          x1: tPt[0],
+          y1: tPt[1],
+          x2: tPt[0] - mnx * th,
+          y2: tPt[1] - mny * th,
+          stroke: isMaj ? pal.neon : pal.ink,
+          "stroke-width": lerp(1.1, isMaj ? 2.8 : 1.7, ts)
+        })
+      );
+    }
 
-    /* 空心棱镜框 */
+    for (var rl = 0; rl < 10; rl++) {
+      var ang = Math.PI * 0.55 + rnd() * Math.PI * 1.2;
+      var dist = 360 + rnd() * 640;
+      root.appendChild(
+        el("polygon", {
+          points: pts(beam(vpX, vpY, vpX + Math.cos(ang) * dist, vpY + Math.sin(ang) * dist, 0.6, 1.5 + rnd() * 4.5)),
+          fill: pal.ink,
+          opacity: 0.36 + rnd() * 0.44
+        })
+      );
+    }
+
+    /* Layer 5: 锋利双道黑描边荧光绿高速锥形光轨（零笨拙粗折角） */
+    /* 主光轨：从消失点一剑斜劈出左下底边 */
     root.appendChild(
       el("polygon", {
-        points: pts(prism(cx - 20, cy + 10, -0.52, 230, 74, 0.5)),
-        fill: "none",
-        stroke: pal.inkWire,
+        points: pts(beam(vpX - 10, vpY + 6, 650 + jitter, 530, 2.5, 21)),
+        fill: pal.neon,
+        stroke: pal.neonOutline,
+        "stroke-width": 2.4,
+        "stroke-linejoin": "miter"
+      })
+    );
+    /* 平行细黑加速副线 */
+    root.appendChild(
+      el("line", {
+        x1: vpX - 24,
+        y1: vpY + 18,
+        x2: 618 + jitter,
+        y2: 530,
+        stroke: pal.ink,
         "stroke-width": 1.6
       })
     );
-
-    /* 双轴高速黑梁（集中在右半 55%~100%，左侧留白给标题） */
+    /* 副光轨：向右上或右下对角高速刺出 */
     root.appendChild(
       el("polygon", {
-        points: pts(beam(860, 500, 1650, -30, 54, 18)),
-        fill: pal.ink,
-        opacity: 0.94
-      })
-    );
-    root.appendChild(
-      el("polygon", {
-        points: pts(beam(940, -40, 1640, 490, 22, 52)),
-        fill: pal.ink,
-        opacity: 0.88
-      })
-    );
-    /* 反切白缝 */
-    root.appendChild(
-      el("polygon", {
-        points: pts(beam(910, 480, 1610, 5, 7, 2)),
-        fill: pal.ice
-      })
-    );
-
-    /* 单道黑边荧光绿斜切信号刃 */
-    root.appendChild(
-      el("polygon", {
-        points: pts(blade(990, 455, 1630, 28, 10, 28)),
+        points: pts(beam(vpX + 12, vpY + 8, 1665, 310 + jitter * 0.4, 2.2, 16)),
         fill: pal.neon,
         stroke: pal.neonOutline,
-        "stroke-width": 2.4
+        "stroke-width": 2.1
+      })
+    );
+    /* 顶左细脊绿刃 */
+    root.appendChild(
+      el("polygon", {
+        points: pts(beam(vpX - 14, vpY - 6, 615 + jitter, -55, 1.8, 11)),
+        fill: pal.neon,
+        stroke: pal.neonOutline,
+        "stroke-width": 1.8
       })
     );
 
-    /* 微量碎屑 */
-    for (var d = 0; d < 14; d++) {
-      var dx = 920 + rnd() * 640;
-      var dy = 40 + rnd() * 380;
-      var rx = 6 + rnd() * 18;
-      var ry = 2 + rnd() * 6;
+    /* Layer 6: 消失点碎裂星团 + 精准十字锚点 */
+    for (var d = 0; d < 22; d++) {
+      var da = rnd() * Math.PI * 2;
+      var dr = 14 + Math.pow(rnd(), 1.55) * 185;
+      var dx = vpX + Math.cos(da) * dr * 1.15;
+      var dy = vpY + Math.sin(da) * dr * 0.72;
+      var sz = 3 + rnd() * 11;
+      var rot = (da * 180) / Math.PI;
+      var isN = rnd() < 0.3;
       root.appendChild(
         el("polygon", {
-          points: pts(prism(dx, dy, -0.56, rx, ry, 0.5)),
-          fill: rnd() < 0.32 ? pal.neon : pal.ink,
-          stroke: pal.neonOutline,
-          "stroke-width": rnd() < 0.32 ? 1.2 : 0
+          points: pts([
+            [dx - sz, dy - sz * 0.25],
+            [dx + sz * 0.9, dy],
+            [dx - sz * 0.2, dy + sz * 0.55]
+          ]),
+          fill: isN ? pal.neon : pal.ink,
+          stroke: isN ? pal.neonOutline : "none",
+          "stroke-width": isN ? 1.1 : 0,
+          transform: "rotate(" + rot.toFixed(1) + " " + dx.toFixed(1) + " " + dy.toFixed(1) + ")"
         })
       );
+    }
+
+    var ptsCross = [
+      [895, 110, 8],
+      [1475, 290, 9],
+      [1055, 375, 8]
+    ];
+    for (var c = 0; c < ptsCross.length; c++) {
+      var cx = ptsCross[c][0];
+      var cy = ptsCross[c][1];
+      var cs = ptsCross[c][2];
+      var cc = c === 1 ? pal.neon : pal.ink;
+      root.appendChild(el("line", { x1: cx - cs, y1: cy, x2: cx + cs, y2: cy, stroke: cc, "stroke-width": 1.8 }));
+      root.appendChild(el("line", { x1: cx, y1: cy - cs, x2: cx, y2: cy + cs, stroke: cc, "stroke-width": 1.8 }));
     }
 
     svg.appendChild(root);
