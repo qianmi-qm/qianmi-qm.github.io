@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>从零搭一个 Vectorheart 平面矢量风格的个人博客 // QIANMI</title>
-<meta name="description" content="高调白底、冰青空气层、广角强透视钢桁架、黑边荧光绿光轨与一键黑白极性反色——我定规矩，AI 写代码。记录这套纯静态个人博客从初版踩坑到彻底重构的过程。">
+<title>从黑底终端到 Vectorheart：纯静态个人博客的视觉重构与工程复盘 // QIANMI</title>
+<meta name="description" content="复盘这个零依赖、零构建的个人博客为何从初版黑底终端推倒重来：如何把音游平面视觉翻译成双主题设计契约、用原生 JS 写出广角强透视桁架引擎、修掉 5 个高频前端暗坑，以及和 AI 协作打磨成品的方法。">
 <script>!function(){try{if(localStorage.getItem('moss-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}}()</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23ffffff'/%3E%3Cpolygon points='4,34 26,6 34,6 12,34' fill='%23060807'/%3E%3Cpolygon points='16,34 34,11 36,16 22,34' fill='%231df500' stroke='%23060807' stroke-width='1.5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -59,11 +59,11 @@
       <span>POST 001</span>
     </div>
     <span class="kicker">杂谈</span>
-    <h1 class="article-head__title">从零搭一个 Vectorheart 平面矢量风格的个人博客</h1>
+    <h1 class="article-head__title">从黑底终端到 Vectorheart：纯静态个人博客的视觉重构与工程复盘</h1>
     <div class="article-head__meta">
       <span>2026.10.20</span>
       <span class="cat">杂谈</span>
-      <span>13 MIN READ</span>
+      <span>11 MIN READ</span>
     </div>
   </div>
 </header>
@@ -71,52 +71,63 @@
 <article class="article-body">
   <div class="wrap">
     <div class="prose">
-<p>这个博客长什么样，其实是<strong>我先说清楚"要什么"，再让 AI 把代码写出来</strong>的。配色、形状、排版怎么定，我说了算；HTML / CSS / JS 具体怎么敲，交给 AI。</p>
-<p>第一版我曾让 AI 搭过一套黑底终端风格，加上扫描线和随机碎片，跑是跑起来了，但越看越觉得像中二黑客模板，离我心里那种冷冽、锐利的平面海报感差了一截。后来索性拿音游封面参考图彻底重构了一遍，才定型成现在这套 <strong>Vectorheart 平面矢量体系</strong>。</p>
+<p>国庆期间我用纯静态 HTML / CSS / JS 搭出了这个个人博客的第一版，没引框架、没碰构建工具，直接挂在 GitHub Pages 上就能跑。但上线后越看越觉得不对劲：<strong>我心里想要的是音游矢量楔形 CD 封面那种高明度、冷冽、锐利的平面海报感，第一版却在 AI 的惯性下跑偏成了黑底、扫描线、闪烁光标的“黑客终端模板”。</strong></p>
 
-<h2>一、规矩定好了，页面不烧心</h2>
-<p>我的灵感来自于音游的一些矢量楔形 CD 封面，偏向平面设计：高明度的纯白与冰青底色，撞上刀刻一样的纯黑建筑透视线，再用高饱和荧光绿当刺穿画面的信号。</p>
-<p>先立四条规矩：</p>
-<ol>
-  <li><strong>颜色就三种基调</strong>：纯白 / 极浅冰青、纯黑、荧光绿（<code>#1df500</code>）。薄荷绿只当平涂空气层，别的色儿一律不准露头。</li>
-  <li><strong>绿色控在 10% 上下，且必带黑边或深绿分级</strong>：荧光绿铺满就塑料；在白底上小号文字用深绿（<code>#067816</code>）保对比度，大面积荧光绿图形一律压纯黑硬描边，才压得住阵脚。</li>
-  <li><strong>不许有圆角，不许规规矩矩</strong>：按钮、卡片、过渡带都用 45° 斜切，横平竖直只留给阅读排版。</li>
-  <li><strong>默认白底平面，局部纯黑反转，右上角一键极性反色</strong>：首页项目区与页脚直接翻成纯黑高对比区块；喜欢暗色的话，点导航栏 <code>LIGHT / DARK</code> 全站连同矢量画布一起反相重绘。</li>
-</ol>
+<p>后来我干脆拿参考图做了一次彻底推倒重构，一直打磨到现在的 <strong>Vectorheart 平面矢量体系</strong>。这篇文章不写流水账教程，只复盘真正把页面从“能看”拉到“满意”的五件事：<strong>旧版到底错在哪、怎么把平面审美写成工程契约、程序化强透视矢量引擎怎么画、重构中揪出的 5 个前端暗坑，以及零构建静态站该怎么和 AI 协作。</strong></p>
 
-<h2>二、把想法变成双主题 CSS 变量</h2>
-<p>想法定完，第一步不是憋组件，而是先把它翻译成两套对称的 CSS 变量：默认亮色和 <code>[data-theme="dark"]</code> 极性反色。所有页面元素和排版只引用变量，改配色或者反色切换只需要动根节点。</p>
+<h2>一、先解剖：为什么第一版「元素全对，气质全歪」</h2>
+<p>回头拆解旧版，很有意思的一点是——它并没有违背我最初口头说的“黑、白、荧光绿、不要圆角”。问题出在<strong>只凑齐了关键词，却弄反了视觉主次和空间逻辑</strong>：</p>
+
+<table>
+  <thead>
+    <tr><th>维度</th><th>初版（黑底终端）的问题</th><th>重构后（Vectorheart 平面体系）</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>明度与氛围</td><td>通篇 <code>#050706</code> 黑底 + CRT 扫描线 + 终端光标，压抑且像套壳模板</td><td>默认纯白 <code>#FFFFFF</code> 与极浅冰青 <code>#EFFBFA</code>，项目区与页脚局部纯黑反转，右上角支持一键极性反色</td></tr>
+    <tr><td>背景矢量</td><td>均匀散落的随机闪电与小三角，再糊一层暗遮罩，散乱发灰、没有纵深</td><td>单点广角 <code>1/z</code> 强透视钢桁架 + 非线性测距刻度 + 黑描边锥形荧光绿光轨，全画幅贯通</td></tr>
+    <tr><td>字体与构图</td><td>等宽代码字硬拉 <code>scaleX(1.12)</code> 变形；2 篇文章硬塞进 3 列网格右边空出一大块</td><td>宽体几何字 <code>Michroma</code> + 干练黑体 <code>Noto Sans SC</code>；首页文章改为非对称编辑部索引列表</td></tr>
+    <tr><td>阅读节奏</td><td>主页、归档、项目、长文页顶部全机械重复一套大块荧光绿跑马灯</td><td>仅首页保留一条克制的冰青双轨信号带；内页与文章页去掉跑马灯，补齐阅读进度条与代码复制</td></tr>
+  </tbody>
+</table>
+
+<p>这次返工给我最直接的教训是：<strong>做视觉设计时，抽象形容词几乎没有约束力。</strong>说“科技感、黑绿配色、不要圆角”，AI 会本能滑进它训练集里最常见的赛博黑客终端；只有把底色明度、色彩占比、结构透视和禁止事项写死，审美方向才不会漂移。</p>
+
+<h2>二、视觉契约：三色纪律、原创去重与极性反色</h2>
+<p>重构动代码之前，我先定下了全站的视觉底线，再翻译成两套对称的 CSS 变量令牌：</p>
+
+<ul>
+  <li><strong>高对比三色 + 空气层</strong>：纯白主画布（<code>#ffffff</code>）、冰青空气层（<code>#effbfa</code>）、纯黑结构（<code>#070908</code>）与荧光绿（<code>#1df500</code>），再辅以平涂薄荷绿（<code>#c6ffcb</code>）做透视背景面。</li>
+  <li><strong>白底上的荧光绿必须分层使用</strong>：直接用亮荧光绿在白底上写小字几乎没法看。解决办法是拆成两个角色——小号文本和标签走高可读深绿 <code>--neon-ink: #067816</code>（满足 WCAG AA 对比度），大面积荧光绿图形和徽标一律压 <code>1.5px ~ 2.6px</code> 纯黑硬描边，立刻就有了平面印刷品的锐度。</li>
+  <li><strong>吸取参考图神韵，但不做原图翻版</strong>：重构第一稿虽然视觉冲击力一下就上来了，但底板构图和标志太像参考图原样翻版。我专门又返工了两轮：把品牌标演化成属于自己的斜切双刃棱镜 <code>QIANMI //</code>，把原图的孔洞高架和粗 Z 字折带全部换掉，改成结合「千米 / Kilometer」概念的测距刻度标尺与高速锥形光轨。</li>
+  <li><strong>一键极性反色且零闪烁</strong>：点击导航栏 <code>LIGHT / DARK</code>，根节点挂载 <code>data-theme="dark"</code> 并写入 <code>localStorage</code>。亮色时的白底翻黑、黑反转区翻成冰青白，连同所有 SVG 矢量画布一起实时重绘。每个页面 <code>&lt;head&gt;</code> 最前面内联了一行读存储的脚本，在首屏渲染前锁定主题，避免暗色用户刷新时白屏闪一下。</li>
+</ul>
+
 <pre data-lang="css"><code>:root {
-  --bg: #ffffff;             /* 纯白主画布 */
-  --bg-ice: #effbfa;         /* 冰青空气层：内页页头与关于区 */
-  --bg-inv: #070908;         /* 局部纯黑反转区块：项目区与页脚 */
+  --bg: #ffffff;
+  --bg-ice: #effbfa;
+  --bg-inv: #070908;        /* 局部纯黑反转区块：项目与页脚 */
   --fg: #070908;
-  --fg-dim: #36413b;
-
-  --neon: #1df500;           /* 荧光绿：核心信号强调色 */
-  --neon-ink: #067816;       /* 白底高可读深绿，满足 AA 对比度 */
-  --neon-mint: #c6ffcb;      /* 平面海报风浅薄荷底块 */
-
+  --neon: #1df500;
+  --neon-ink: #067816;      /* 白底小字可读深绿 */
+  --neon-mint: #c6ffcb;     /* 平涂薄荷几何底块 */
   --display: "Michroma", "Noto Sans SC", sans-serif;
   --mono: "JetBrains Mono", "Noto Sans SC", ui-monospace, Consolas, sans-serif;
-  --cjk: "Noto Sans SC", -apple-system, "PingFang SC", sans-serif;
-
-  --cut: 18px;               /* 45° 斜切角尺寸 */
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 [data-theme="dark"] {
   --bg: #070908;
   --bg-ice: #0c120f;
-  --bg-inv: #effbfa;         /* 反色时，黑区块同步翻成冰青白 */
+  --bg-inv: #effbfa;        /* 反色模式下反转区块翻回冰青白 */
   --fg: #f4f8f5;
   --neon-ink: #1df500;
 }</code></pre>
-<p>这里顺手踩过两个挺实用的小坑：第一，<strong>Windows 下如果等宽字体栈没把中文字体写进去</strong>，按钮和标签里的中文会退回细宋体，把 <code>"Noto Sans SC"</code> 补进 <code>--mono</code> 立刻就干练了；第二，为了防止暗色模式刷新时白屏闪一下，每个页面的 <code>&lt;head&gt;</code> 最前面都塞了一行读 <code>localStorage</code> 的极简内联脚本，在样式渲染前就把 <code>data-theme</code> 挂上去。</p>
 
-<h2>三、把随机碎片重铸成「广角强透视桁架引擎」</h2>
-<p>初版背景是往画布上均匀撒随机闪电和三角，看久了发散、没纵深。重构时我直接把生成器推倒重写成了一套<strong>单点广角强透视 SVG 引擎</strong>（<code>assets/js/moss.js</code>）：所有主结构梁都从同一个消失点出发，严格按近粗远细的透视比例冲出画框边缘，绝不中途平头截断。</p>
-<pre data-lang="javascript"><code>/* 从 (x0, y0) 指向 (x1, y1) 生成近粗远细的透视梯形梁 */
+<h2>三、程序化矢量引擎：用单点强透视替代随机碎片</h2>
+<p>背景不贴位图的原因很简单：高分辨率背景图体积大、换宽屏容易糊，而且没法在切换黑白反色时无缝重绘。但旧版用随机数在画布上铺散点的方式，视觉上又太像浮在表面的贴纸。</p>
+
+<p>新版 <code>assets/js/moss.js</code> 把整个背景引擎重写成了<strong>广角单点强透视生成器</strong>。核心基元只有一个极干净的函数：给起点、终点和两端宽度，算出法向量后输出近粗远细的透视梯形梁；相邻两条主梁之间按非线性透视深度插值，自动生成 X 形交叉钢桁架支杆。</p>
+
+<pre data-lang="javascript"><code>/* 从消失点向画框外生成近粗远细的透视梯形梁 */
 function beam(x0, y0, x1, y1, w0, w1) {
   var dx = x1 - x0, dy = y1 - y0;
   var len = Math.hypot(dx, dy) || 1;
@@ -128,32 +139,41 @@ function beam(x0, y0, x1, y1, w0, w1) {
     [x0 - nx * (w0 * 0.5), y0 - ny * (w0 * 0.5)]
   ];
 }</code></pre>
-<p>首页封面（<code>poster</code> 变体）的消失点放在右中黄金位，主梁向左上、左中、左下与右侧四向张开，天然拉平左右视觉重心；再加上平涂薄荷面、交叉钢桁架支杆、带非线性间距的千米测距刻度轨、悬浮空心线框和黑描边荧光绿高速锥形光轨，整幅画面分成七层叠出来：</p>
+
+<p>首页封面（<code>data-moss-stage="poster"</code>）把消失点锚定在右侧黄金位，主梁同时冲向左上、左中、左下与右边缘，天然拉平左右视觉重心。整个画布按固定七层顺序叠出空间纵深：</p>
+
 <table>
   <thead>
-    <tr><th>层</th><th>内容</th><th>作用</th></tr>
+    <tr><th>层</th><th>几何内容</th><th>视觉职责</th></tr>
   </thead>
   <tbody>
-    <tr><td>0</td><td>平涂薄荷透视面</td><td>铺开空气纵深，打破纯白底色的孤立感</td></tr>
-    <tr><td>1</td><td>悬浮空心线框切环</td><td>用细线多面体增加数字建筑层次</td></tr>
-    <tr><td>2</td><td>四向主透视黑梁 + X 形交叉钢桁架</td><td>骨架主体，梁内开反切亮缝避免一坨死黑</td></tr>
-    <tr><td>3</td><td>千米透视测距刻度轨</td><td>沿 1/z 间距渐宽的刻度齿，呼应「千米」主题</td></tr>
-    <tr><td>4</td><td>消失点碎裂星团</td><td>在焦点附近聚散微型三角，制造高速冲击奇点</td></tr>
-    <tr><td>5</td><td>黑描边荧光绿高速锥形光轨</td><td>刺穿黑白结构的视觉动线，近粗远细利落收尖</td></tr>
-    <tr><td>6</td><td>工程十字锚点</td><td>在全画幅均衡落点，收口平面海报构图</td></tr>
+    <tr><td>0</td><td>平涂薄荷绿透视面</td><td>建立大块空气底盘，打破纯白孤岛感</td></tr>
+    <tr><td>1</td><td>悬浮空心线框切环</td><td>用细线多面体增加轻盈的数字建筑层次</td></tr>
+    <tr><td>2</td><td>四向主透视黑梁 + X 形钢桁架</td><td>核心立体骨架，宽梁内部切出底色亮缝防止死黑</td></tr>
+    <tr><td>3</td><td>千米非线性透视测距轨</td><td>按 <code>1/z</code> 间距渐宽的刻度齿，把「千米」融进几何语言</td></tr>
+    <tr><td>4</td><td>消失点碎裂星团</td><td>焦点周围聚散锐角微粒，强化高速奇点张力</td></tr>
+    <tr><td>5</td><td>黑描边荧光绿高速锥形光轨</td><td>一主一副斜劈画框，取代粗钝折角，精准控色</td></tr>
+    <tr><td>6</td><td>工程十字坐标锚点</td><td>在全画幅均衡落点，收紧平面海报构图</td></tr>
   </tbody>
 </table>
-<p>这套引擎还按场景分了三种变体：首页是全画幅 <code>poster</code>，关于我区域是轻盈斜向速度带 <code>manifesto</code>，归档页、项目页和文章页头是右侧聚焦的 <code>subhead</code>。点击右上角切换明暗主题时，引擎会立刻按新调色板重绘所有 SVG，不会出现黑线糊在黑底上的尴尬。</p>
-<blockquote>随机数依然用的是 <code>mulberry32</code> 带种子伪随机，没用 <code>Math.random()</code>。每个页面配一个固定 <code>data-seed</code>，刷新多少次都长一个样，调参心里有底——想换构图只改一个数字，满意的版本永远可复现。</blockquote>
-<p>最后保留轻度<strong>滚动视差</strong>：监听滚动时用 <code>requestAnimationFrame</code> 配合 <code>ticking</code> 节流，把微小位移写进 <code>translate3d</code>；系统开了减动效（<code>prefers-reduced-motion</code>）则自动关闭。</p>
 
-<h2>四、45° 切角防阴影裁切，和带绿缝的斜切过渡带</h2>
-<p>全站不许有圆角，但初版有个很隐蔽的 CSS 坑：<strong>如果把 <code>clip-path</code> 和外部 <code>box-shadow</code> 写在同一个元素上，硬阴影会被 <code>clip-path</code> 直接切得干干净净</strong>，悬停只剩个干巴巴的平移。</p>
-<p>重构后改成双伪元素多边形描边（<code>::before</code> 画外框、<code>::after</code> 内缩 1.5px 填底色），宿主元素本身不设 <code>clip-path</code>，悬停时把硬偏移阴影交给宿主的 <code>filter: drop-shadow()</code>，切角描边和荧光绿硬阴影就能严丝合缝一起走：</p>
-<pre data-lang="css"><code>.btn {
-  position: relative;
-  isolation: isolate;
-}
+<p>同一套引擎还派生了另外两个场域变体：关于我区域用轻盈的斜向速度带与空心菱形线框（<code>manifesto</code>），归档、项目和文章页头用右侧聚焦的精简强透视桁架（<code>subhead</code>）。随机数统一走 <code>mulberry32</code> 带种子伪随机——每个页面固定一个 <code>data-seed</code>，既保证互不重样，又保证每次刷新 100% 复现同一张构图。</p>
+
+<blockquote>调内页页头时踩过一个很典型的构图坑：早先有一根主梁终点写在了画布中间 <code>x = 750</code>，渲染出来像一根被剪刀平头砍断的灰木棍戳在标题后面。后来立了条死规矩——<strong>所有主透视梁必须一路冲出画框边缘</strong>，同时收紧护字遮罩不让右侧发灰，内页锐度一下就和首页对齐了。</blockquote>
+
+<h2>四、实机截图揪出来的 5 个前端暗坑</h2>
+<p>这一轮重构我坚持每改完一轮就在本地起服务，用浏览器切桌面亮/暗与 <code>390×844</code> 手机视口亲眼看截图。好几个只看代码根本意识不到的问题，都是这么揪出来的：</p>
+
+<ol>
+  <li><strong><code>clip-path</code> 会直接裁掉同元素的 <code>box-shadow</code></strong>：旧版按钮和卡片在同一元素上同时写了斜切多边形和悬停荧光绿硬阴影，结果阴影被裁得一干二净。新版改成双伪元素多边形描边（<code>::before</code> 画外框，<code>::after</code> 内缩 <code>1.5px</code> 填底色），宿主本身不做裁切，悬停改用 <code>filter: drop-shadow(5px 5px 0 var(--neon))</code>，45° 切角描边和硬阴影终于能完整跟着多边形走。</li>
+  <li><strong>Windows 下等宽字体里的中文会退回细宋体</strong>：按钮、筛选标签和角标都用了 <code>--mono</code>，如果不把 <code>"Noto Sans SC"</code> 显式排在 <code>ui-monospace</code> 之前，Windows 浏览器会把里面的中文回退成细宋体，和粗黑体标题格格不入。补上一行字体回退立刻清爽。</li>
+  <li><strong>护字遮罩不能一刀切</strong>：首页护字渐变如果从左到右铺太宽，左半边会发白发空；长文页居中的两行大标题又比归档页宽，直接复用内页遮罩会让标题右半截压在黑梁上。最后把首页、普通内页、长文页和手机端的遮罩曲线全部分开精调，才做到“该锐利的地方纯黑如刀，该读字的地方零干扰”。</li>
+  <li><strong>跑马灯做减法比做加法难</strong>：重构中途我一度把旧版那条实心大荧光绿跑马灯原样搬了回来，放到白底海报下一对比才发现实在太突兀抢戏。最后只保留首页一条克制的<strong>冰青底双轨信号带（<code>.signal-rail</code>）</strong>，内页和文章页彻底清掉，把注意力还给文章本身。</li>
+  <li><strong>保留故障字，但换掉脏重影</strong>：我挺喜欢大标题上那点微妙的故障感，只是把旧版偏赛博的红绿重影升级成了黑白 + 黑边荧光绿的瞬时水平切片错位，平时克制、悬停触发高频闪切；同时所有动效和视差都包进 <code>prefers-reduced-motion</code> 降级。</li>
+</ol>
+
+<pre data-lang="css"><code>/* 双伪元素切角描边 + 宿主 drop-shadow，彻底避免 clip-path 裁掉硬阴影 */
+.btn { position: relative; isolation: isolate; }
 .btn::before {
   content: ""; position: absolute; inset: 0; z-index: -2;
   background: var(--btn-border);
@@ -168,82 +188,35 @@ function beam(x0, y0, x1, y1, w0, w1) {
   transform: translate(-4px, -4px);
   filter: drop-shadow(5px 5px 0 var(--neon));
 }</code></pre>
-<p>白底与纯黑反转区块之间，还是用斜切过渡带（<code>.cut-bridge</code>）衔接，只是在 <code>::after</code> 里顺手加了一条 3px 宽的荧光绿斜线接缝，上下块切换时更像刀切出来的海报折页：</p>
-<pre data-lang="css"><code>.cut-bridge {
-  position: relative;
-  height: clamp(42px, 5.2vw, 76px);
-  background: var(--from, var(--bg));
-}
-.cut-bridge::before {
-  content: ""; position: absolute; inset: 0;
-  background: var(--to, var(--bg-inv));
-  clip-path: polygon(0 100%, 100% 0, 100% 100%);
-}
-.cut-bridge::after {
-  content: ""; position: absolute; inset: 0;
-  background: var(--neon);
-  clip-path: polygon(0 calc(100% - 3px), 100% 0, 100% 4px, 0 100%);
-}</code></pre>
 
-<h2>五、克制的双轨信号带：只留给首页当腰线</h2>
-<p>初版我曾给每个页面顶部都塞了一套大块实心荧光绿跑马灯。真放进白底海报里对比才发现两件事：一是整条实心绿带在白底下太抢戏，显得突兀；二是进文章阅读页前还要先滚过一条跑马灯，挺打断阅读。</p>
-<p>所以新版直接做减法：<strong>归档页、项目页和文章页彻底去掉跑马灯</strong>，只在首页首屏底下保留一条更克制的<strong>冰青底双轨信号带（<code>.signal-rail</code>）</strong>——上下各压一条 2px 黑线与 3px 荧光绿内轨，中间慢慢走着宽体索引文字，悬停自动暂停，既保留了腰线动感，又完全融入画面：</p>
-<pre data-lang="css"><code>.signal-rail {
-  position: relative;
-  background: var(--bg-ice);
-  border-top: 2px solid var(--line);
-  border-bottom: 2px solid var(--line);
-  overflow: hidden;
-  padding-block: 0.66rem;
-}
-.signal-rail::before,
-.signal-rail::after {
-  content: ""; position: absolute; left: 0; right: 0;
-  height: 3px; background: var(--neon);
-}
-.signal-rail::before { top: 0; }
-.signal-rail::after  { bottom: 0; }
-.signal-rail__track {
-  display: flex; width: max-content;
-  animation: rail-scroll 40s linear infinite;
-}
-.signal-rail:hover .signal-rail__track { animation-play-state: paused; }</code></pre>
+<p>另外在阅读体验上补了几处小工程细节：长文页导航下方紧贴 3px <strong>阅读进度条</strong>，正文和页头按 <code>750px</code> 严格左对齐，代码块自动挂载语言角标和<strong>一键 <code>COPY</code> 按钮</strong>，窄屏表格自动包进横向滚动容器，归档页筛选带实时 <code>SHOWING XX / XX</code> 计数和空态提示。</p>
 
-<h2>六、信号切片故障字、滚动揭示与阅读细节</h2>
-<p>大标题上的<strong>故障字</strong>我特意保留了下来，不过从原本的红绿重影改成了更配白底平面风格的<strong>黑白 + 黑边荧光绿瞬时水平切片错位</strong>：给标题挂一个 <code>data-glitch</code>，JS 自动注入两层带 <code>aria-hidden="true"</code> 的副本，平时每 4 秒轻微闪切一次，鼠标悬停时立刻触发一轮高频切片冲击。</p>
-<p>区块进场依然用 <code>IntersectionObserver</code> 做一次性的滚动揭示，进视口加 <code>is-in</code> 后立即 <code>unobserve</code>。另外在文章阅读页补了三件顺手的小工程细节：导航栏正下方的<strong>荧光绿阅读进度条</strong>、代码块右上角的<strong>一键 <code>COPY</code> 按钮</strong>，以及窄屏表格自动横向滚动包裹，写长篇技术复盘时阅读体验舒服很多。</p>
+<h2>五、为什么坚持零构建，以及怎么和 AI 协作不翻车</h2>
+<p>即便经历了一轮彻底重构，整个站点依然只有<strong>一个 CSS 文件、一个 JS 文件、几个静态 HTML 页面</strong>。没有 <code>node_modules</code>，没有打包器，没有构建失败。个人博客本质上是低频更新的静态内容站，没复杂状态管理，为几个页面养一套前端工程链得不偿失——代价不过是导航和页脚在几个 HTML 里各存一份，在这体量下完全划算。</p>
 
-<h2>七、我出主意，AI 写代码</h2>
-<p>整套代码依然是 AI 写的，但这一轮重构让我更深刻地体会到<strong>"AI 负责产出，人负责判断"</strong>的分工边界。同样让 AI 写页面，只给一句模糊需求很容易落回千篇一律的暗黑终端模板；真正决定成品气质的，是你自己给出的视觉约束与验收眼光。</p>
-<p>我干的活：定白底+冰青+黑白绿比例、否定偏掉的黑底终端方案、要求吸取参考图神韵但不许照抄原图构图、揪出画面左右重心失衡与半截断棍、砍掉抢戏的大绿跑马灯和多余内页装饰。</p>
-<p>丢给 AI 的活：把这些视觉判断翻译成透视投影公式、重写 SVG 桁架引擎、解决 <code>clip-path</code> 阴影裁切与字体回退细节、补齐响应式和无障碍状态，并在本地浏览器多视口反复截图验收。</p>
+<p>部署依然走最省心的 <strong>GitHub Pages</strong>：仓库命名为 <code>&lt;用户名&gt;.github.io</code>，根目录放一个空文件 <code>.nojekyll</code> 阻止 Jekyll 误处理，本地预览和发布上线就三条命令：</p>
 
-<h2>八、零依赖、零构建</h2>
-<p>哪怕从初版重构到双主题 + 透视引擎，整个站依然只有三样东西：一个 CSS 文件、一个 JS 文件、几个 HTML 页面。没有 npm，没有打包器，没有框架，没有构建这一步。</p>
-<p>博客作为一个纯静态的内容站，没状态管理、没复杂路由、没后端接口——引一套前端工具链进来，换来的是每次改几行字都要等构建，外加几百 MB 的 <code>node_modules</code>。就几个页面的站，这账不划算。</p>
-<p>代价是导航和页脚得在几个 HTML 里各写一份。但就这体量，复制维护的成本远低于养一套静态站点生成器。知道什么时候不该上工具，和会用工具一样重要。</p>
+<pre data-lang="bash"><code># 本地启动静态服务器预览（行为与线上一致）
+python -m http.server 8000
 
-<h2>九、扔到 GitHub Pages 上，让它一直在线</h2>
-<p>站点托管在 <strong>GitHub Pages</strong> 上，仓库名必须是 <code>&lt;用户名&gt;.github.io</code> 这个固定格式，这样网址才干净：<code>https://用户名.github.io</code>，不带任何子路径。</p>
-<p>上线前有两个文件必须准备好：</p>
-<ul><li><code>.nojekyll</code>：一个空文件，告诉 GitHub Pages 别走 Jekyll 处理，直接按静态文件原样发。没它，以下划线开头的文件或目录会被吞掉。</li><li><code>.gitignore</code>：挡掉系统文件和编辑器配置，别把没用的东西提交上去。</li></ul>
-<pre data-lang="bash"><code># 首次发布
-git init -b main
-git add -A
-git commit -m "init: blog"
-git remote add origin https://github.com/&lt;用户名&gt;/&lt;用户名&gt;.github.io.git
-git push -u origin main
-
-# 之后每次更新文章，只要三条命令
+# 更新文章或样式后直接推送上线
 git add -A
 git commit -m "post: 新增文章 xxx"
-git push</code></pre>
-<p>推完 GitHub 会自动构建一次，一两分钟新内容就生效，不用去仓库设置里来回点。Pages 是免费的，也没到期日，只要仓库在，站就一直在线。</p>
-<blockquote>Ps：国内访问 GitHub 不稳，表现就是 TCP 能握手、但 TLS 请求时不时被掐断，push 隔三差五失败。这不是配置错，一般重试几次或者用加速器（例如 Watt Toolkit）就过了。不过这种不稳只影响上传；站发布后是 GitHub 的 CDN 对外服务的，访问速度不受影响。</blockquote>
+git push origin main</code></pre>
+
+<blockquote>Ps：国内直连 GitHub 偶发 TLS 握手中断，push 失败通常不是配置错，重试或开加速器即可；站点发布后由 GitHub CDN 对外分发，平时访问基本不受影响。如果线上刷新没立刻生效，按 <code>Ctrl + F5</code> 强刷缓存。</blockquote>
+
+<p>把这两次和 AI 协作建站的经验压成三条铁律，我自己后面做前端实验也会一直照着用：</p>
+<ol>
+  <li><strong>先给视觉锚点和硬约束，再动手写代码</strong>：1~2 张参考图 + 三色占比 + 禁忌清单，比写五百字感性描述管用得多。</li>
+  <li><strong>永远以真实浏览器多视口截图为准</strong>：桌面亮/暗、手机窄屏、悬停和焦点态必须亲眼验收，靠想象脑补一定会漏掉字体回退、遮罩过界或重心偏斜。</li>
+  <li><strong>AI 擅长做加法，人必须负责做减法</strong>：把抢戏的跑马灯、多余的阴影盒和雷同原图的符号狠心砍掉，页面才真正长出自己的高级感。</li>
+</ol>
 
 <h2>结语</h2>
-<p>回头看这一轮推倒重来，这项目真正的核心从来不是写了多复杂的动画，而是你能不能把脑子里的视觉直觉拆成明确的规矩：底色怎么定、对比度怎么保、重心偏了怎么调、哪些多余的装饰该狠心砍掉。代码只是这些决定的结果，AI 能替你飞快把代码写完，但作品最终像不像你的个人名片，永远取决于你的判断。</p>
-<p>你要是也想搭一个有辨识度的个人博客，建议先找一两张真正击中你的平面参考图，立好颜色、边角和留白的硬约束，再去让 AI 落地、截图、挑刺、微调。毕竟，规矩立住了，页面才不烧心。</p>
+<p>从第一版差强人意的黑底终端，到这一版白底强透视的 Vectorheart 平面体系，最大的收获其实不是多掌握了几个 CSS 技巧，而是亲手验证了一件事：<strong>AI 能以极低成本把代码实现出来，但真正决定作品像不像个人名片的，永远是你的审美判断、克制意识和反复挑刺的耐心。</strong></p>
+
+<p>规矩立住了，减法做狠了，页面自然就不烧心了。</p>
     </div>
   </div>
 </article>
