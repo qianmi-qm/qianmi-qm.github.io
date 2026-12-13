@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>从纯业务骨架到 AI 工程化：考研数学平台的架构演进与开源取舍 // QIANMI</title>
-<meta name="description" content="记录考研高等数学学习平台从 v1 纯业务骨架一路演进到 Redis 缓存熔断、DSR 动态复习、SSE 流式讲解、内存向量召回与只读 MCP 的工程取舍，以及商业完整版与非商业开源精简版的切分逻辑。">
+<title>从纯业务骨架到 AI 工程化：考研数学平台的架构演进与排障复盘 // QIANMI</title>
+<meta name="description" content="记录千米考研高等数学学习平台从 v1 纯业务骨架一路演进到 Redis 缓存熔断、DSR 动态复习、SSE 流式讲解、双模型拍照搜题、内存向量召回、只读 MCP 与 2C2G 五容器部署和多轮全局 Review 排障的完整复盘。">
 <script>!function(){try{if(localStorage.getItem('moss-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}}()</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23ffffff'/%3E%3Cpolygon points='4,34 26,6 34,6 12,34' fill='%23060807'/%3E%3Cpolygon points='16,34 34,11 36,16 22,34' fill='%231df500' stroke='%23060807' stroke-width='1.5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -59,11 +59,11 @@
       <span>POST 002</span>
     </div>
     <span class="kicker">工程</span>
-    <h1 class="article-head__title">从纯业务骨架到 AI 工程化：考研数学平台的架构演进与开源取舍</h1>
+    <h1 class="article-head__title">从纯业务骨架到 AI 工程化：考研数学平台的架构演进与排障复盘</h1>
     <div class="article-head__meta">
-      <span>2026.12.01</span>
+      <span>2026.12.13</span>
       <span class="cat">工程</span>
-      <span>12 MIN READ</span>
+      <span>14 MIN READ</span>
     </div>
   </div>
 </header>
@@ -71,9 +71,9 @@
 <article class="article-body">
   <div class="wrap">
     <div class="prose">
-<p>之前首页挂着一句「即将推出考研数学平台」，现在这个项目已经从本地骨架跑到了实际可用的状态。因为完整版本本身带着商业化运营计划，我把代码拆成了两套口径：<strong>私有商业版</strong>继续维护题库内容和运营能力，同时抽出了一份<strong>非商业开源精简版（Community Edition）</strong>放上 GitHub，把最有工程价值的那部分设计完整保留下来。</p>
+<p>之前首页挂着一句「即将推出考研数学平台」，现在<strong>千米考研（<a href="https://qianmiky.site" target="_blank" rel="noopener">qianmiky.site</a>）</strong>已经从本地骨架跑通到 2C2G 云服务器五容器线上运行，并把完整代码公开在 GitHub（<code>kaoyan-math-platform-pro</code>）作为个人学习与工程演示项目持续维护。</p>
 
-<p>这篇文章不谈产品宣传，只按真实的演进顺序，复盘几个在写代码时反复权衡过的工程问题：<strong>为什么分层演进、故障降级怎么写、AI 接入怎么兜住失败路径，以及开源边界怎么切。</strong></p>
+<p>这篇文章不谈产品宣传，只按真实的演进顺序，复盘几个在写代码和上线排查时反复权衡过的工程问题：<strong>为什么分层演进、故障降级怎么写、AI 接入怎么兜住成本与失败路径，以及多轮全局 Code Review 揪出的真实线上级 Bug。</strong></p>
 
 <h2>一、先跑通业务闭环，再一层层加复杂度</h2>
 <p>做这个项目时我给自己立了一条规矩：<strong>不要第一天就上齐所有中间件和 AI 框架。</strong>先把 MySQL、MyBatis 和核心刷题链路打通，每一轮迭代只解决一类明确痛点，并且每轮都把单元测试补绿。</p>
@@ -85,7 +85,7 @@
   <tbody>
     <tr><td>v1 业务骨架</td><td>题库、练习、掌握度与复习闭环</td><td>知识点树、<code>content_hash</code> 幂等导入、服务端防作弊计时、加权掌握度快照</td></tr>
     <tr><td>v2 性能与 AI</td><td>高频读日报与错题即时讲解</td><td>Redis Cache-Aside + 30s 故障熔断；OpenAI 兼容 SSE 流式讲解与答案指纹复用</td></tr>
-    <tr><td>v3 多用户安全</td><td>账号隔离、登录防爆破与移动端</td><td>JWT 双 Token 轮换 + <code>token_version</code> 撤销；双维度 Redis 限流；单模型拍照搜题</td></tr>
+    <tr><td>v3 多用户安全</td><td>账号隔离、登录防爆破与移动端</td><td>JWT 双 Token 轮换 + <code>token_version</code> 撤销；双维度 Redis 限流；智谱视觉 + DeepSeek 双模型拍照搜题</td></tr>
     <tr><td>进阶演进</td><td>复习科学性、语义召回与 Agent 接入</td><td>DSR 动态间隔调度、L2 归一化内存向量索引、只读 JSON-RPC 2.0 MCP 端点</td></tr>
   </tbody>
 </table>
@@ -119,8 +119,8 @@ UNIQUE KEY uk_active (active_key)</code></pre>
 <p>接大模型接口本身只要几十行代码，真正花时间的是把它改造成「不浪费额度、不卡死连接、输出脏了也能兜住」的工程链路：</p>
 
 <ol>
-  <li><strong>错题 SSE 讲解的三层防线</strong>：前端发 POST 走裸 <code>fetch</code> 读取 SSE 流（并按 80ms 节流批量刷新 DOM，避免每次分片都全量重算 KaTeX + DOMPurify 造成 O(n²) 卡顿）；后端用有界线程池（核心 4、最大 8、队列 32，满队列直接拒绝）隔离慢请求；真正调模型前依次检查<strong>答案指纹缓存</strong> <code>(user_id, question_id, answer_hash)</code>、<strong>无 Key 降级</strong>和 <strong>Redis 并发去重锁</strong>，只有确实发起外部调用并成功产出才扣配额，流中断或空响应按扣款凭证原路退回。</li>
-  <li><strong>拍照搜题的脏输出兜底</strong>：多模态模型识别手写公式时，经常出现 Markdown 代码块包裹、未转义的反斜杠（如 <code>\frac</code> 被 JSON 当成 <code>\f</code> 换页符）或末尾裸露的 LaTeX 符号。我在解析层补了 <code>ModelJsonRepair</code> 和 <code>LatexNormalizer</code>，再配一个文本模型答案补算回退，避免「识别成功但 JSON 解析直接 500」。</li>
+  <li><strong>错题 SSE 讲解的三层防线</strong>：前端发 POST 走裸 <code>fetch</code> 读取 SSE 流（并按 80ms 节流批量刷新 DOM，避免每次分片都全量重算 KaTeX + DOMPurify 造成 O(n²) 卡顿）；后端用有界线程池（核心 4、最大 8、队列 32，满队列直接拒绝）隔离慢请求；真正调模型前依次检查<strong>提交态校验</strong>（防未提交套答案）、<strong>答案指纹缓存</strong> <code>(user_id, question_id, answer_hash)</code>、<strong>无 Key 降级</strong>和 <strong>Redis 并发去重锁</strong>。个人题库消耗用户配额并在流中断或空响应时按「周快照 + 唯一扣减凭证」原路退回；公共题库首次在线生成仅计入全局日预算（<code>Pool.GLOBAL_ONLY</code>），不消耗用户个人额度。</li>
+  <li><strong>拍照搜题的预处理与脏输出兜底</strong>：手机原图直传既容易撞 Nginx 1MB 上限又会因 Base64 膨胀拖慢推理，客户端先按长边 <code>1600px</code> 等比缩放并做灰度化，既保留小角标清晰度又过滤彩色笔迹干扰。多模态模型识别手写公式时，经常出现 Markdown 代码块包裹、未转义的反斜杠（如 <code>\frac</code> 被 JSON 当成 <code>\f</code> 换页符）或末尾裸露的 LaTeX 符号。我在解析层补了 <code>ModelJsonRepair</code> 和 <code>LatexNormalizer</code>，再配一个 DeepSeek 文本模型答案补算回退，避免「识别成功但 JSON 解析直接 500」。</li>
 </ol>
 
 <pre data-lang="java"><code>// SSE 在独立线程执行，SecurityContext 不会自动跨线程传播：
@@ -144,25 +144,28 @@ public void stream(Long recordId, SseEmitter emitter) {
   <li><strong>只读 MCP 端点怎么做安全边界？</strong> 暴露 <code>POST /api/mcp</code>（JSON-RPC 2.0 最小子集），只提供 <code>query_my_mastery</code> 和 <code>query_review_plan</code> 两个只读查询，完全复用 Spring Security 的 JWT 过滤链，用户身份只从 <code>CurrentUser</code> 获取，绝不相信请求体里传入的任意用户字段，同时附带独立的每分钟限流与总开关（<code>MCP_ENABLED=false</code>）。</li>
 </ul>
 
-<h2>六、为什么做「非商业开源精简版」</h2>
-<p>项目既有求职展示价值，也有继续做商业化产品的打算，直接全盘公开既不安全也不合理。因此我把仓库做了彻底隔离，公开的 Community Edition 采用 <strong>PolyForm Noncommercial 1.0.0</strong> 非商业协议，按「留骨架、去资产」的原则裁剪：</p>
+<h2>六、2C2G 五容器部署与多轮全局 Review 排障</h2>
+<p>代码跑通只是前半程，真正把服务塞进一台 <strong>2 核 2G 云服务器</strong>并做完多轮全局 Code Review 后，反而挖出了一批单靠「正常路径点一遍」永远发现不了的隐患。所有修复均在不引入任何新中间件的前提下完成，并同步补齐回归测试：</p>
 
 <table>
   <thead>
-    <tr><th>模块类别</th><th>开源精简版处理方式</th><th>设计意图</th></tr>
+    <tr><th>问题类别</th><th>原始隐患</th><th>最终修复与回归保护</th></tr>
   </thead>
   <tbody>
-    <tr><td>核心学习闭环 / JWT / Redis / DSR 调度</td><td>完整保留</td><td>体现完整的后端建模、安全边界与高可用设计</td></tr>
-    <tr><td>AI SSE 讲解 / 单模型拍照搜题 / 向量召回 / MCP</td><td>保留核心工程实现，配额改为 BYOK / 每日上限</td><td>保留 AI 工程化亮点，去掉商业计费耦合</td></tr>
-    <tr><td>计费运营体系 / 公共缓存预热 / 个人题库多模型路由</td><td>彻底移除</td><td>保护商业化运营与成本优化机制</td></tr>
-    <tr><td>商业题库 / 评测数据集 / 生产运维脚本</td><td>仅留 12 道高等数学基础示范题与通用 Compose</td><td>保护内容资产，同时保证开源版一键跑通且测试全绿</td></tr>
+    <tr><td>多模型并发串味</td><td><code>AiChatClient</code> / <code>AiEmbeddingClient</code> 复用并原地修改共享 <code>WebClient.Builder</code>，高并发切不同供应商时可能污染 <code>Authorization</code> 请求头</td><td>改为每次请求 <code>builder.clone()</code> 隔离构建，避免跨供应商密钥串味与并发修改异常</td></tr>
+    <tr><td>SSE 锁空挂与防套答案</td><td><code>SseEmitter.onCompletion</code> 覆盖式注册导致提前断流不释放锁；未提交练习记录也可直接拉取 AI 讲解</td><td>统一收拢到 <code>AtomicBoolean</code> 幂等 <code>cleanup</code>；校验 <code>submittedAt != null</code> 封堵未提交套答案</td></tr>
+    <tr><td>配额逻辑与缓存一致性</td><td>公共题在线生成误扣用户个人额度；后台改题干或答案后旧 AI 讲解缓存仍生效；并发拍照先扣配额再抢本地 <code>Semaphore(4)</code></td><td>公共题走 <code>Pool.GLOBAL_ONLY</code> 仅计全局日预算；改题联动清理讲解缓存；改为先抢信号量再扣配额</td></tr>
+    <tr><td>数学匹配与前端安全</td><td><code>AnswerMatcher</code> 替换 <code>\frac</code> 未用 <code>Matcher.quoteReplacement</code> 遇 <code>\frac{\pi}{2}</code> 丢反斜杠；<code>?redirect=</code> 存在开放重定向；改密 401 误触发静默登出</td><td>正则替换统一转义；登录跳转严格校验单斜杠站内路径；区分业务 401 与令牌过期 401；Markdown 清洗全部前置到 <code>DOMPurify</code> 之前</td></tr>
+    <tr><td>空态崩溃与双栈限流</td><td>新用户 0 条练习记录进入学情概览时向 <code>List.of()</code> 写入直接 500；Docker IPv4-mapped IPv6 代理地址未识别导致限流归并成同 IP</td><td>空态改为可变集合初始化；扩展可信代理判定兼容 <code>::ffff:</code> 与完整 IPv6 回环</td></tr>
   </tbody>
 </table>
 
-<h2>结语</h2>
-<p>写完这一轮重构与裁剪，最大的感触和当初搭这个博客时其实一脉相承：<strong>好架构不是把所有流行组件一次性堆上去，而是知道每一层为什么引入、坏了怎么降级、以及哪里该停手。</strong></p>
+<p>经过四轮全仓交叉 Review 收敛至 0 缺陷，目前后端 <strong>184 个 JUnit 5 单元测试</strong>、前端 <strong>45 个 Vitest 单元测试</strong>与 <strong>3 个 Playwright E2E</strong> 全部稳定通过；生产环境通过 Nginx 关闭 <code>proxy_buffering</code> 保障 SSE 零攒包流式输出，并给 MySQL、Redis、Spring Boot 分别设好内存硬上限，在 2C2G 小机器上平稳运行。</p>
 
-<p>如果你也在做 Spring Boot + Vue + AI 的全栈项目，或者想看这套缓存熔断、SSE 流式处理、DSR 调度和只读 MCP 的具体代码，欢迎去 GitHub 仓库翻看源码。如果觉得有参考价值，留个 Star 就是最好的反馈。</p>
+<h2>结语</h2>
+<p>写完这一轮架构迭代与多轮全局排障，最大的感触和当初搭这个博客时其实一脉相承：<strong>好架构不是把所有流行组件一次性堆上去，而是知道每一层为什么引入、坏了怎么降级、以及哪里该停手。</strong></p>
+
+<p>如果你也在做 Spring Boot + Vue + AI 的全栈项目，或者想看这套缓存熔断、SSE 流式处理、DSR 调度和只读 MCP 的具体代码，欢迎去 GitHub 仓库翻看源码，或者直接访问线上演示站点体验。如果觉得有参考价值，留个 Star 就是最好的反馈。</p>
     </div>
   </div>
 </article>
@@ -170,7 +173,10 @@ public void stream(Long recordId, SseEmitter emitter) {
 <section class="article-foot">
   <div class="wrap article-foot__inner">
     <a class="btn btn--ghost" href="../archive.html"><span>← 返回文章列表</span></a>
-    <a class="btn btn--primary" href="https://github.com/qianmi-qm/kaoyan-math-platform" target="_blank" rel="noopener"><span>查看 GitHub 源码 ↗</span></a>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <a class="btn btn--ghost" href="https://qianmiky.site" target="_blank" rel="noopener"><span>在线体验 ↗</span></a>
+      <a class="btn btn--primary" href="https://github.com/qianmi-qm/kaoyan-math-platform-pro" target="_blank" rel="noopener"><span>查看 GitHub 源码 ↗</span></a>
+    </div>
   </div>
 </section>
 

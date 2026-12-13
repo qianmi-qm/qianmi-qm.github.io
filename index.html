@@ -148,12 +148,12 @@
         <span class="post-row__num">002</span>
         <div>
           <div class="post-row__meta">
-            <span>2026.12.01</span>
+            <span>2026.12.13</span>
             <span class="post-row__cat">工程</span>
-            <span>12 MIN READ</span>
+            <span>14 MIN READ</span>
           </div>
-          <h3 class="post-row__title">从纯业务骨架到 AI 工程化：考研数学平台的架构演进与开源取舍</h3>
-          <p class="post-row__excerpt">复盘 Spring Boot 3 + Vue 3 考研数学平台从 v1 业务闭环到 Redis 熔断、DSR 动态复习、SSE 流式讲解、内存向量召回与只读 MCP 的演进，以及非商业开源版的切分原则。</p>
+          <h3 class="post-row__title">从纯业务骨架到 AI 工程化：考研数学平台的架构演进与排障复盘</h3>
+          <p class="post-row__excerpt">复盘 Spring Boot 3 + Vue 3 考研数学平台从 v1 业务闭环到 Redis 熔断、DSR 动态复习、SSE 流式讲解、拍照搜题、内存向量召回、只读 MCP 以及 2C2G 五容器上线与多轮全局 Review 排障。</p>
         </div>
         <span class="post-row__go" aria-hidden="true">→</span>
       </a>
@@ -184,7 +184,7 @@
       <div>
         <span class="kicker">Projects / 02</span>
         <h2 class="sec__title">精选项目</h2>
-        <p class="sec__desc">公开维护的个人仓库：零构建 Vectorheart 静态博客与考研数学平台非商业开源精简版。</p>
+        <p class="sec__desc">公开维护的个人仓库：零构建 Vectorheart 静态博客与千米考研高等数学 AI 刷题讲解平台。</p>
       </div>
       <a class="btn btn--ghost" href="projects.html"><span>全部项目 →</span></a>
     </div>
@@ -211,18 +211,19 @@
       <article class="proj-card reveal" data-delay="80">
         <div class="proj-card__top">
           <span class="proj-card__id">PRJ-002</span>
-          <span class="proj-card__status">OPEN SOURCE</span>
+          <span class="proj-card__status">ONLINE // v3</span>
         </div>
-        <h3 class="proj-card__name">kaoyan-math-platform</h3>
+        <h3 class="proj-card__name">kaoyan-math-platform-pro</h3>
         <p class="proj-card__desc">
-          考研高等数学学习平台（非商业开源精简版）：服务端防作弊计时练习、DSR 动态间隔复习、JWT 双 Token 轮换、Redis 缓存熔断、SSE 流式 AI 讲解（独立有界线程池 + 答案指纹复用 + 无 API Key 自动降级为参考解析），以及可选的向量语义召回与只读 MCP 端点。完整版题库 500 道，开源版按协议移除商业题库、保留 12 道示范题。
+          千米考研 · 考研高等数学 AI 刷题与讲解平台：服务端防作弊计时练习、DSR 动态间隔复习、JWT 双 Token 轮换、Redis 缓存熔断、SSE 流式 AI 讲解（有界线程池 + 答案指纹缓存 + 公共题不扣个人额度）、智谱视觉与 DeepSeek 双模型拍照搜题、L2 归一化内存向量召回与只读 MCP 端点，已部署 2C2G 五容器线上运行（184 后端 + 45 前端单测全绿）。
         </p>
         <div class="proj-card__stack">
           <span>Spring Boot 3</span><span>Vue 3</span><span>MySQL</span><span>Redis</span><span>RAG / MCP</span>
         </div>
         <div class="proj-card__links">
+          <a href="https://qianmiky.site" target="_blank" rel="noopener">Live ↗</a>
           <a href="posts/kaoyan-math-platform.html">Article →</a>
-          <a href="https://github.com/qianmi-qm/kaoyan-math-platform" target="_blank" rel="noopener">Source ↗</a>
+          <a href="https://github.com/qianmi-qm/kaoyan-math-platform-pro" target="_blank" rel="noopener">Source ↗</a>
         </div>
       </article>
     </div>
@@ -248,11 +249,11 @@
       <div class="about-text reveal">
         <p>
           我是 <strong>千米（QIANMI）</strong>，上海电力大学信息安全专业大三，方向是 AI 后端 / 全栈。
-          做过两件事：一是在教育科技公司做 AI 开发实习，把大模型接进一个有真实成本约束的产品；二是从零写一个考研数学平台，后端接口、前端页面到五容器部署都由自己完成。
-          开发过程大量使用 AI 辅助，但我更在意它会在哪里出错——下面那篇架构复盘里写的几个线上级 bug，都是我事后自己揪出来的。
+          近期主要投入在两个工程项目：一是从零独立设计与上线的考研高等数学 AI 刷题与讲解平台，从后端接口、前端交互到 2C2G 五容器部署全部自己打通；二是团队电力巡检缺陷检测系统的 GPU 推理服务重构（PyTorch + TensorRT FP16 推理加速与流控治理）。
+          开发过程大量使用 AI 协作提效，但我更在意它会在哪里出错——下面那篇架构复盘里写的多个线上级 Bug，都是在多轮全局 Code Review 和自动化测试中自己揪出来并补齐回归保护的。
         </p>
         <p>
-          国庆期间从零搭了这套纯静态个人博客，近期也把自研的考研高等数学学习平台整理出了非商业开源精简版，欢迎在上方项目区和文章里翻看完整架构复盘。
+          国庆期间从零搭了这套纯静态个人博客，千米考研平台完整源码现已公开并上线运行，欢迎在上方项目区和文章里翻看源码与架构复盘。
         </p>
       </div>
 
@@ -266,8 +267,8 @@
           <div class="fact"><dt>院校</dt><dd>上海电力大学</dd></div>
           <div class="fact"><dt>专业</dt><dd>信息安全 · 大三</dd></div>
           <div class="fact"><dt>方向</dt><dd>AI 后端 / 全栈</dd></div>
-          <div class="fact"><dt>技术栈</dt><dd>Java · Spring Boot · Vue</dd></div>
-          <div class="fact"><dt>实习</dt><dd>AI 开发实习生</dd></div>
+          <div class="fact"><dt>技术栈</dt><dd>Java · Spring Boot · Vue · Python</dd></div>
+          <div class="fact"><dt>线上</dt><dd><a href="https://qianmiky.site" target="_blank" rel="noopener">qianmiky.site</a></dd></div>
           <div class="fact"><dt>在补</dt><dd>算法 · 分布式</dd></div>
         </dl>
       </aside>
